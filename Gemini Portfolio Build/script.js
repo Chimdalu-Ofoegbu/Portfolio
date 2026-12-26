@@ -1656,7 +1656,7 @@
      Booking pop-up. "Book an Intro" (any [data-booking] link) opens the
      Calendly scheduler in a pop-up on the site instead of leaving it.
      Calendly's script loads on first use, or as the pointer heads for the
-     button. The link still points at book.html, so opening it in a new tab
+     button. The link still points at /book, so opening it in a new tab
      (or with scripts off) goes to the full booking page.
      ========================================================================== */
   const bookingTriggers = Array.from(document.querySelectorAll('[data-booking]'));
@@ -1778,7 +1778,7 @@
 
     bookingTriggers.forEach((el) => {
       el.addEventListener('click', (e) => {
-        // New tab / window clicks still go to book.html.
+        // New tab / window clicks still go to /book.
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         openBooking(el);

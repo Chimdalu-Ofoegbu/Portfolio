@@ -3,6 +3,8 @@
   "framework": null,
   "buildCommand": "node \"Gemini Portfolio Build/tools/version-assets.mjs\"",
   "outputDirectory": "Gemini Portfolio Build",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/resume",
@@ -16,7 +18,7 @@
     },
     {
       "source": "/spotlight/:slug*",
-      "destination": "/work.html",
+      "destination": "/work",
       "permanent": false
     },
     {

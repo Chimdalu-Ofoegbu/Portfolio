@@ -10,6 +10,9 @@
      node tools/version-assets.mjs           update the versions
      node tools/version-assets.mjs --check   only say whether they are up to date
 
+   Pages link to each other without .html (/work opens work.html, / opens
+   index.html), the way vercel.json serves them (cleanUrls).
+
    No dependencies. Stops with an error if a page points at a missing file. */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -89,11 +92,12 @@ function inHtml(text, file) {
   const one = (link) => stamp(link, file, base);
   const page = (link) => {
     const target = link.replace(/[?#].*$/, '');
-    if (local(link) && /\.html$/i.test(target)) {
-      const full = path.resolve(base, target);
-      if (existsSync(full)) pages.add(rel(full));
-      else missing.push(`${rel(file)} -> ${target}`);
-    }
+    // A page is a link that ends in .html or has no file ending at all
+    if (!target || !local(link) || !/(?:\.html|(?:^|\/)[^./]*)$/i.test(target)) return;
+    const full = target.startsWith('/') ? path.join(ROOT, target) : path.resolve(base, target);
+    const found = [full, `${full}.html`, path.join(full, 'index.html')].find((f) => existsSync(f) && statSync(f).isFile());
+    if (found) pages.add(rel(found));
+    else missing.push(`${rel(file)} -> ${target}`);
   };
   return text.replace(/<!--[\s\S]*?-->|<[a-z][^>]*>/gi, (tag) => {
     if (tag.startsWith('<!--')) return tag;

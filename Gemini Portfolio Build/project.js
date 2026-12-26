@@ -353,7 +353,7 @@
   }
 
   // "All projects" in the rail opens a side panel listing every project.
-  // The link still points at work.html, so a new-tab click goes there.
+  // The link still points at /work, so a new-tab click goes there.
   const drawer = document.getElementById('pj-drawer');
   const openers = Array.from(document.querySelectorAll('[data-drawer-open]'));
   if (drawer && openers.length) {
