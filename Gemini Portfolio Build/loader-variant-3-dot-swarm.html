@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bensage — Intro Variant 3: BS Dot Swarm</title>
+
+  <!-- Clean Grotesk + Monospace Counter Fonts from CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-dark: #0d0d0d;
+      --accent: #FF5A1F;
+      --fg-primary: #f5f5f3;
+      --fg-muted: rgba(245, 245, 243, 0.68);
+      --font-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      background-color: var(--bg-dark);
+      color: var(--fg-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    /* Lock scroll & touch zoom while the dot-swarm loader is active */
+    body.is-locked {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: none;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* =========================================================================
+       DOT SWARM CANVAS & LOADER HUD
+       ========================================================================= */
+    .swarm-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 40;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Post-loader 6-dot trail cursor mode */
+    .swarm-canvas.is-cursor-trail {
+      pointer-events: none;
+      z-index: 80;
+      cursor: default;
+    }
+
+    .preload-counter {
+      position: fixed;
+      left: clamp(20px, 3vw, 40px);
+      bottom: calc(clamp(20px, 3vw, 36px) + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: rgba(245, 245, 243, 0.76);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .loader-hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(clamp(72px, 8.5vh, 96px) + env(safe-area-inset-bottom, 0px));
+      transform: translate3d(-50%, 0, 0);
+      z-index: 50;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: rgba(245, 245, 243, 0.56);
+      white-space: nowrap;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    /* =========================================================================
+       HERO SECTION (REVEALED BY CIRCULAR CLIP-PATH EXPAND FROM "BS" CENTER)
+       ========================================================================= */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      min-height: 580px;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      display: flex;
+      align-items: flex-end;
+    }
+
+    /* Circular reveal surface expanding radially from the "BS" burst center */
+    .hero-reveal-surface {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      clip-path: circle(0% at 50% 50%);
+      will-change: clip-path;
+      background:
+        radial-gradient(circle at 72% 24%, rgba(255, 130, 77, 0.42), transparent 48%),
+        radial-gradient(circle at 22% 78%, rgba(255, 90, 31, 0.24), transparent 54%),
+        linear-gradient(155deg, #1a120f 0%, #0f0f10 58%, #161110 100%);
+      overflow: hidden;
+    }
+
+    /* Architectural accent halo inside hero background */
+    .hero-reveal-surface::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255, 90, 31, 0.22), transparent 56%);
+      pointer-events: none;
+    }
+
+    .hero-bg-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.36;
+      filter: saturate(0.22) contrast(1.06);
+      transform: scale(1.06);
+      will-change: transform;
+    }
+
+    .hero-gradient-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(13, 13, 13, 0.42) 0%,
+        rgba(13, 13, 13, 0.16) 46%,
+        rgba(13, 13, 13, 0.84) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Top Navigation */
+    .site-nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(22px, 3vw, 38px) clamp(20px, 4vw, 56px);
+      opacity: 0;
+      transform: translate3d(0, -14px, 0);
+      will-change: transform, opacity;
+    }
+
+    .nav-brand {
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: clamp(20px, 2.6vw, 38px);
+      font-size: 14px;
+      color: rgba(245, 245, 243, 0.82);
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    /* Hero Typography Overlay */
+    .hero-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 56px) clamp(56px, 8vh, 92px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      pointer-events: none;
+    }
+
+    .hero-headline {
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+    }
+
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+    }
+
+    .line-inner {
+      display: block;
+      transform: translate3d(0, 115%, 0);
+      will-change: transform;
+    }
+
+    .hero-title-main {
+      font-size: clamp(48px, 8vw, 122px);
+      color: #ffffff;
+    }
+
+    .hero-title-sub {
+      font-size: clamp(24px, 3.6vw, 54px);
+      font-weight: 400;
+      color: rgba(245, 245, 243, 0.8);
+      margin-top: 0.06em;
+    }
+
+    .scroll-hint {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(245, 245, 243, 0.76);
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    /* =========================================================================
+       BELOW-THE-FOLD PLACEHOLDER PROJECT SECTIONS WITH PARALLAX
+       ========================================================================= */
+    .projects-wrap {
+      position: relative;
+      z-index: 6;
+      background-color: var(--bg-dark);
+      padding: clamp(80px, 12vw, 160px) clamp(20px, 4vw, 56px);
+    }
+
+    .projects-inner {
+      max-width: 1328px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(72px, 10vw, 140px);
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .project-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: clamp(28px, 4vw, 48px);
+    }
+
+    .project-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #171717;
+    }
+
+    .project-media img {
+      width: 100%;
+      height: 116%;
+      margin-top: -8%;
+      object-fit: cover;
+      display: block;
+      will-change: transform;
+      transition: filter 0.5s ease;
+    }
+
+    .project-row:hover .project-media img {
+      filter: saturate(1.1) contrast(1.04);
+    }
+
+    .project-info h2 {
+      font-size: clamp(28px, 3.2vw, 46px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    .project-info p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--fg-muted);
+      max-width: 40ch;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 22px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fg-primary);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 90, 31, 0.5);
+    }
+
+    /* =========================================================================
+       VARIANT PREVIEW SWITCHER BAR
+       ========================================================================= */
+    .variant-bar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(18, 18, 18, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .variant-bar a,
+    .variant-bar button {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(245, 245, 243, 0.72);
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .variant-bar a:hover,
+    .variant-bar button:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .variant-bar .is-current {
+      background: #ffffff;
+      color: #0d0d0d;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .project-row {
+        grid-template-columns: 1fr;
+      }
+
+      .loader-hint {
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .variant-bar {
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        justify-content: center;
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body class="is-locked">
+  <!-- Interactive Snake-Trail & "BS" Particle Canvas -->
+  <canvas class="swarm-canvas" id="swarm-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Preload Counter & Movement Prompt -->
+  <div class="preload-counter" id="preload-counter" aria-live="polite">000</div>
+  <p class="loader-hint" id="loader-hint">move around while you wait</p>
+
+  <!-- Hero Stage (Circular Clip-Path Reveal from "BS" Center) -->
+  <section class="hero" id="hero">
+    <div class="hero-reveal-surface" id="hero-reveal-surface">
+      <img
+        src="https://picsum.photos/seed/bensage-swarm-hero/1920/1200"
+        alt=""
+        class="hero-bg-media"
+        id="hero-bg-media"
+      />
+      <div class="hero-gradient-scrim"></div>
+    </div>
+
+    <header class="site-nav" id="site-nav">
+      <a href="#hero" class="nav-brand">
+        <span class="nav-brand-dot" aria-hidden="true"></span>
+        <span>Bensage</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="index.html">Main Portfolio</a>
+      </nav>
+    </header>
+
+    <div class="hero-content" id="hero-content">
+      <h1 class="hero-headline">
+        <span class="line-mask"><span class="line-inner hero-title-main">Bensage</span></span>
+        <span class="line-mask"><span class="line-inner hero-title-sub">Designer &amp; Visual Storyteller</span></span>
+      </h1>
+      <p class="scroll-hint" id="scroll-hint">Scroll ↓</p>
+    </div>
+  </section>
+
+  <!-- Placeholder Project Sections with Gentle Parallax -->
+  <main class="projects-wrap" id="work">
+    <div class="projects-inner">
+      <article class="project-row" data-cursor-hover>
+        <div class="project-media">
+          <img
+            src="https://picsum.photos/seed/bensage-swarm-01/1200/760"
+            alt="BlockNads Website preview"
+            data-parallax="0.12"
+          />
+        </div>
+        <div class="project-info">
+          <p class="section-eyebrow">01 / UI Design — 2025</p>
+          <h2>BlockNads Website</h2>
+          <p>High-contrast Web3 editorial interface and minting experience crafted around defiance, community, and bold visual storytelling.</p>
+          <a href="#work" class="project-link">View Case Study →</a>
+        </div>
+      </article>
+
+      <article class="project-row" data-cursor-hover>
+        <div class="project-media">
+          <img
+            src="https://picsum.photos/seed/bensage-swarm-02/1200/760"
+            alt="Fastlane Redesign preview"
+            data-parallax="0.12"
+          />
+        </div>
+        <div class="project-info">
+          <p class="section-eyebrow">02 / UI/UX Design — 2025</p>
+          <h2>Fastlane Redesign</h2>
+          <p>End-to-end product architecture and interaction overhaul streamlining complex DeFi execution flows into effortless clarity.</p>
+          <a href="#work" class="project-link">View Case Study →</a>
+        </div>
+      </article>
+
+      <article class="project-row" data-cursor-hover>
+        <div class="project-media">
+          <img
+            src="https://picsum.photos/seed/bensage-swarm-03/1200/760"
+            alt="LoveThyHerb Packaging preview"
+            data-parallax="0.12"
+          />
+        </div>
+        <div class="project-info">
+          <p class="section-eyebrow">03 / Brand Identity — 2025</p>
+          <h2>LoveThyHerb Packaging</h2>
+          <p>Tactile botanical identity and packaging system balancing refined emerald typography with warm organic materiality.</p>
+          <a href="#work" class="project-link">View Case Study →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Variant Preview Switcher -->
+  <aside class="variant-bar" aria-label="Loader variant switcher">
+    <a href="index.html?lab">Main Site</a>
+    <a href="loader-variant-1-flipbook.html">1. Flip-Book</a>
+    <a href="loader-variant-2-jelly-blob.html">2. Jelly Blob</a>
+    <a href="loader-variant-3-dot-swarm.html" class="is-current">3. BS Dot Swarm</a>
+    <button type="button" id="replay-btn" title="Clear session flag and replay full intro">↻ Replay</button>
+  </aside>
+
+  <!-- GSAP 3 (for final transition only) + CustomEase + Lenis Smooth Scroll from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/CustomEase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       TWEAKABLE DOT SWARM & TRANSITION CONSTANTS
+       ========================================================================= */
+    const DOT_CONFIG = {
+      INITIALS: 'BS',             // Target letters sampled on offscreen canvas
+      TRAIL_COUNT: 40,            // Core snake-trail dot count (~40)
+      TARGET_POINT_COUNT: 168,    // Sampled pixel targets for crisp "BS" letterforms (120-200)
+      HEAD_LERP: 0.25,            // Dot 0 pointer follow lerp (~0.25)
+      CHAIN_LERP: 0.35,           // Subsequent dot follow lerp (~0.35)
+      MAX_SIZE: 14,               // Head dot diameter (~14px)
+      MIN_SIZE: 3,                // Tail dot diameter (~3px)
+      LETTER_DOT_SIZE: 6.4,       // Converged letter dot diameter at 100%
+      FRICTION: 0.92,             // Radial click-burst velocity decay (~0.92)
+      BURST_IMPULSE: 22,          // Click/tap scatter speed
+      IDLE_TIMEOUT_MS: 1500,      // Switch to Lissajous drift after 1.5s without input
+      ACCENT_HEX: '#FF5A1F',      // Trail start color
+      END_HEX: '#FFFFFF',         // Trail tail color
+      SPRITE_STEPS: 16,           // Pre-rendered cached glow sprite color stops
+      CURSOR_TRAIL_COUNT: 6,      // Post-loader homepage custom cursor trail length
+      MAX_DPR: 2                  // Cap devicePixelRatio at 2
+    };
+
+    const TIMING = {
+      MIN_HOLD_MS: 2300,          // Minimum loader play duration so trail -> "BS" is enjoyed
+      PULSE_UP_DURATION: 0.18,    // 100% lock-in pulse up (scale 1 -> 1.08)
+      PULSE_DOWN_DURATION: 0.18,  // Pulse settle (1.08 -> 1)
+      BURST_DURATION: 1.02,       // Radial explosion + circular hero reveal (~1s)
+      HEADLINE_DURATION: 0.9,     // Masked headline stagger duration
+      HEADLINE_STAGGER: 0.11,     // Delay between headline lines
+      RETURN_FADE_DURATION: 0.55  // Short fade on repeat session visits
+    };
+
+    const PRELOAD_ASSETS = [
+      'https://picsum.photos/seed/bensage-swarm-hero/1920/1200',
+      'https://picsum.photos/seed/bensage-swarm-01/1200/760',
+      'https://picsum.photos/seed/bensage-swarm-02/1200/760',
+      'https://picsum.photos/seed/bensage-swarm-03/1200/760',
+      'https://picsum.photos/seed/bensage-swarm-04/900/600',
+      'https://picsum.photos/seed/bensage-swarm-05/900/600'
+    ];
+
+    const SESSION_KEY = 'bensage_intro_v3_seen';
+
+    gsap.registerPlugin(CustomEase);
+    const EXPO_IN_OUT = CustomEase.create('swarmExpoInOut', 'M0,0 C0.86,0 0.14,1 1,1');
+
+    /* =========================================================================
+       DOM & STATE REFERENCES
+       ========================================================================= */
+    const canvas = document.getElementById('swarm-canvas');
+    const ctx = canvas.getContext('2d');
+    const counterEl = document.getElementById('preload-counter');
+    const hintEl = document.getElementById('loader-hint');
+    const heroEl = document.getElementById('hero');
+    const heroSurfaceEl = document.getElementById('hero-reveal-surface');
+    const heroBgMediaEl = document.getElementById('hero-bg-media');
+    const heroContentEl = document.getElementById('hero-content');
+    const navEl = document.getElementById('site-nav');
+    const scrollHintEl = document.getElementById('scroll-hint');
+    const headlineLines = document.querySelectorAll('.line-inner');
+    const replayBtn = document.getElementById('replay-btn');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, DOT_CONFIG.MAX_DPR);
+    let lenisInstance = null;
+
+    const state = {
+      mode: 'loader',             // 'loader' | 'transition' | 'cursor' | 'stopped'
+      progress: 0,                // 0 -> 1 loading progress
+      formationScale: 1,          // 1 -> 1.08 -> 1 pulse at 100%
+      explosionProgress: 0,       // 0 -> 1 outward radial burst
+      canvasAlpha: 1,
+      hoverScale: 1               // Grows 6-dot cursor trail when hovering links/projects
+    };
+
+    const pointer = {
+      x: vw * 0.5,
+      y: vh * 0.5,
+      hasMoved: false,
+      lastInputTime: -99999,
+      isHoveringInteractive: false
+    };
+
+    let glowSprites = [];         // Pre-rendered offscreen radial-gradient canvases
+    let dots = [];                // Loader particle array (~168 dots)
+    let cursorDots = [];          // Post-loader 6-dot trail array
+
+    /* =========================================================================
+       1. PRE-RENDER CACHED RADIAL-GRADIENT GLOW SPRITES (60FPS, ZERO GC CHURN)
+       ========================================================================= */
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function buildCachedGlowSprites() {
+      const startRgb = hexToRgb(DOT_CONFIG.ACCENT_HEX);
+      const endRgb = hexToRgb(DOT_CONFIG.END_HEX);
+      const spriteSize = 64;
+      const half = spriteSize * 0.5;
+      glowSprites = [];
+
+      for (let i = 0; i < DOT_CONFIG.SPRITE_STEPS; i += 1) {
+        const t = i / (DOT_CONFIG.SPRITE_STEPS - 1);
+        const r = Math.round(startRgb.r + (endRgb.r - startRgb.r) * t);
+        const g = Math.round(startRgb.g + (endRgb.g - startRgb.g) * t);
+        const b = Math.round(startRgb.b + (endRgb.b - startRgb.b) * t);
+
+        const off = document.createElement('canvas');
+        off.width = spriteSize;
+        off.height = spriteSize;
+        const octx = off.getContext('2d');
+
+        const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+        // Bright crisp core fading smoothly into soft additive halo
+        grad.addColorStop(0, `rgba(255, 255, 255, 0.98)`);
+        grad.addColorStop(0.22, `rgba(${r}, ${g}, ${b}, 0.92)`);
+        grad.addColorStop(0.52, `rgba(${r}, ${g}, ${b}, 0.34)`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, spriteSize, spriteSize);
+        glowSprites.push(off);
+      }
+    }
+
+    /* =========================================================================
+       2. SAMPLE "BS" LETTER TARGET POINTS ON AN OFFSCREEN CANVAS
+       ========================================================================= */
+    function sampleTextPoints(text) {
+      const off = document.createElement('canvas');
+      off.width = Math.max(320, Math.round(vw));
+      off.height = Math.max(320, Math.round(vh));
+      const octx = off.getContext('2d');
+
+      const fontSize = Math.round(Math.min(vw * 0.34, vh * 0.42, 310));
+      octx.clearRect(0, 0, off.width, off.height);
+      octx.fillStyle = '#ffffff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.font = `800 ${fontSize}px "Inter Tight", "Arial Black", sans-serif`;
+      octx.fillText(text, off.width * 0.5, off.height * 0.5);
+
+      const imgData = octx.getImageData(0, 0, off.width, off.height).data;
+
+      // Adaptive grid stride so we collect ~150-190 clean, evenly distributed points
+      let candidates = [];
+      let stride = Math.max(4, Math.round(fontSize / 26));
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        candidates = [];
+        for (let y = 0; y < off.height; y += stride) {
+          for (let x = 0; x < off.width; x += stride) {
+            const alpha = imgData[(y * off.width + x) * 4 + 3];
+            if (alpha > 140) {
+              // Slight deterministic sub-pixel jitter so letters feel organic, not rigid grid
+              const jx = ((x * 73 + y * 37) % 11 - 5) * 0.22;
+              const jy = ((x * 29 + y * 97) % 11 - 5) * 0.22;
+              candidates.push({ x: x + jx, y: y + jy });
+            }
+          }
+        }
+
+        if (candidates.length > DOT_CONFIG.TARGET_POINT_COUNT * 1.45) {
+          stride += 2;
+        } else if (candidates.length < 120 && stride > 3) {
+          stride = Math.max(3, stride - 2);
+        } else {
+          break;
+        }
+      }
+
+      // Downsample/upsample cleanly to exact target count while preserving full letter coverage
+      const desired = Math.min(200, Math.max(128, candidates.length));
+      const targets = [];
+      for (let i = 0; i < desired; i += 1) {
+        const idx = Math.min(
+          candidates.length - 1,
+          Math.floor((i / desired) * candidates.length)
+        );
+        targets.push(candidates[idx] || { x: vw * 0.5, y: vh * 0.5 });
+      }
+
+      return targets;
+    }
+
+    /* =========================================================================
+       3. INITIALIZE CANVAS, TRAIL DOTS & EXTRA LETTER DOTS
+       ========================================================================= */
+    function resizeCanvas() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, DOT_CONFIG.MAX_DPR);
+
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (dots.length > 0 && state.mode === 'loader') {
+        const newTargets = sampleTextPoints(DOT_CONFIG.INITIALS);
+        for (let i = 0; i < dots.length; i += 1) {
+          const t = newTargets[i % newTargets.length];
+          dots[i].tx = t.x;
+          dots[i].ty = t.y;
+        }
+      }
+    }
+
+    function initDots() {
+      buildCachedGlowSprites();
+      resizeCanvas();
+
+      const targets = sampleTextPoints(DOT_CONFIG.INITIALS);
+      const total = Math.max(DOT_CONFIG.TRAIL_COUNT, targets.length);
+      dots = [];
+
+      for (let i = 0; i < total; i += 1) {
+        const isCoreTrail = i < DOT_CONFIG.TRAIL_COUNT;
+        const trailT = isCoreTrail
+          ? i / (DOT_CONFIG.TRAIL_COUNT - 1)
+          : (i % DOT_CONFIG.TRAIL_COUNT) / (DOT_CONFIG.TRAIL_COUNT - 1);
+
+        const target = targets[i % targets.length];
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 30 + Math.random() * Math.min(vw, vh) * 0.24;
+        const startX = vw * 0.5 + Math.cos(angle) * radius;
+        const startY = vh * 0.5 + Math.sin(angle) * radius;
+
+        // Extra dots (> 40) spawn progressively between 12% and 78% loading progress
+        const spawnAt = isCoreTrail
+          ? 0
+          : 0.12 + ((i - DOT_CONFIG.TRAIL_COUNT) / Math.max(1, total - DOT_CONFIG.TRAIL_COUNT)) * 0.66;
+
+        // Outward radial vector from center for the 100% burst explosion
+        const dxCenter = target.x - vw * 0.5;
+        const dyCenter = target.y - vh * 0.5;
+        const distCenter = Math.max(12, Math.hypot(dxCenter, dyCenter));
+        const burstAngle = Math.atan2(dyCenter, dxCenter) + (Math.random() - 0.5) * 0.28;
+
+        dots.push({
+          index: i,
+          isCoreTrail,
+          trailT,
+          anchorTrailIndex: i % DOT_CONFIG.TRAIL_COUNT,
+          orbitPhase: Math.random() * Math.PI * 2,
+          orbitRadius: isCoreTrail ? 0 : 12 + Math.random() * 34,
+          fx: startX,                   // Free / trail simulated X
+          fy: startY,                   // Free / trail simulated Y
+          x: prefersReducedMotion ? target.x : startX,
+          y: prefersReducedMotion ? target.y : startY,
+          vx: 0,                        // Click-burst scatter velocity X
+          vy: 0,                        // Click-burst scatter velocity Y
+          tx: target.x,                 // "BS" target X
+          ty: target.y,                 // "BS" target Y
+          spawnAt,
+          baseSize:
+            DOT_CONFIG.MAX_SIZE + (DOT_CONFIG.MIN_SIZE - DOT_CONFIG.MAX_SIZE) * trailT,
+          baseAlpha: isCoreTrail ? 1 - trailT * 0.72 : 0.75,
+          spriteIndex: Math.min(
+            DOT_CONFIG.SPRITE_STEPS - 1,
+            Math.round(trailT * (DOT_CONFIG.SPRITE_STEPS - 1))
+          ),
+          burstDirX: Math.cos(burstAngle),
+          burstDirY: Math.sin(burstAngle),
+          burstReach: Math.max(vw, vh) * (0.62 + (distCenter / Math.max(vw, vh)) * 0.75 + Math.random() * 0.25)
+        });
+      }
+
+      // Initialize post-loader 6-dot custom cursor trail
+      cursorDots = [];
+      for (let i = 0; i < DOT_CONFIG.CURSOR_TRAIL_COUNT; i += 1) {
+        const t = i / (DOT_CONFIG.CURSOR_TRAIL_COUNT - 1);
+        cursorDots.push({
+          x: vw * 0.5,
+          y: vh * 0.5,
+          size: 11 - t * 6.5,
+          alpha: 0.95 - t * 0.6,
+          spriteIndex: Math.round(t * (DOT_CONFIG.SPRITE_STEPS - 1))
+        });
+      }
+    }
+
+    /* =========================================================================
+       4. POINTER & CLICK-SCATTER INTERACTION
+       ========================================================================= */
+    function handlePointer() {
+      const onMove = (clientX, clientY, target) => {
+        pointer.x = clientX;
+        pointer.y = clientY;
+        pointer.lastInputTime = performance.now();
+
+        if (!pointer.hasMoved && state.mode === 'loader') {
+          pointer.hasMoved = true;
+          gsap.to(hintEl, {
+            opacity: 0,
+            y: 6,
+            duration: 0.35,
+            ease: 'power2.out'
+          });
+        }
+
+        if (state.mode === 'cursor') {
+          pointer.isHoveringInteractive = Boolean(
+            target && target.closest && target.closest('a, button, [data-cursor-hover]')
+          );
+        }
+      };
+
+      window.addEventListener('pointermove', (e) => {
+        onMove(e.clientX, e.clientY, e.target);
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.variant-bar')) return;
+        onMove(e.clientX, e.clientY, e.target);
+
+        // Radial click/tap scatter impulse during loader
+        if (state.mode === 'loader' && !prefersReducedMotion) {
+          for (let i = 0; i < dots.length; i += 1) {
+            const d = dots[i];
+            const dx = d.x - e.clientX;
+            const dy = d.y - e.clientY;
+            const dist = Math.hypot(dx, dy);
+            const angle = dist > 2
+              ? Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.35
+              : Math.random() * Math.PI * 2;
+            const falloff = Math.max(0.32, 1 - dist / (Math.max(vw, vh) * 0.65));
+            const speed = DOT_CONFIG.BURST_IMPULSE * falloff * (0.7 + Math.random() * 0.65);
+
+            d.vx += Math.cos(angle) * speed;
+            d.vy += Math.sin(angle) * speed;
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       5. PRELOAD REAL SITE IMAGES & FONTS
+       ========================================================================= */
+    function preload(onProgress) {
+      let loadedCount = 0;
+      const totalTasks = PRELOAD_ASSETS.length + 1; // +1 for web fonts
+      let assetRatio = 0;
+
+      const markOne = () => {
+        loadedCount += 1;
+        assetRatio = loadedCount / totalTasks;
+      };
+
+      PRELOAD_ASSETS.forEach((src) => {
+        const img = new Image();
+        img.onload = markOne;
+        img.onerror = markOne;
+        img.src = src;
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          // Re-sample "BS" once Inter Tight 800 has finished loading so letterforms are razor-sharp
+          const crispTargets = sampleTextPoints(DOT_CONFIG.INITIALS);
+          for (let i = 0; i < dots.length; i += 1) {
+            const t = crispTargets[i % crispTargets.length];
+            dots[i].tx = t.x;
+            dots[i].ty = t.y;
+          }
+          markOne();
+        }).catch(markOne);
+      } else {
+        markOne();
+      }
+
+      return new Promise((resolve) => {
+        const startTime = performance.now();
+
+        function tick() {
+          const elapsed = performance.now() - startTime;
+          const timeRatio = Math.min(1, elapsed / TIMING.MIN_HOLD_MS);
+          const combined = Math.min(assetRatio, timeRatio);
+
+          onProgress(combined);
+
+          if (loadedCount >= totalTasks && timeRatio >= 1) {
+            onProgress(1);
+            resolve();
+          } else {
+            requestAnimationFrame(tick);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      });
+    }
+
+    /* =========================================================================
+       6. UPDATE DOT TRAIL, IDLE LISSAJOUS DRIFT, SCATTER & "BS" CONVERGENCE
+       ========================================================================= */
+    function updateDots(dtSec, nowMs) {
+      const step = Math.min(2.2, Math.max(0.25, dtSec * 60));
+      const timeSec = nowMs / 1000;
+
+      // Post-loader 6-dot homepage cursor trail
+      if (state.mode === 'cursor') {
+        const targetHover = pointer.isHoveringInteractive ? 1.65 : 1;
+        state.hoverScale += (targetHover - state.hoverScale) * 0.18 * step;
+
+        const headLerp = 1 - Math.pow(1 - 0.34, step);
+        const chainLerp = 1 - Math.pow(1 - 0.42, step);
+
+        for (let i = 0; i < cursorDots.length; i += 1) {
+          const cd = cursorDots[i];
+          if (i === 0) {
+            cd.x += (pointer.x - cd.x) * headLerp;
+            cd.y += (pointer.y - cd.y) * headLerp;
+          } else {
+            const prev = cursorDots[i - 1];
+            cd.x += (prev.x - cd.x) * chainLerp;
+            cd.y += (prev.y - cd.y) * chainLerp;
+          }
+        }
+        return;
+      }
+
+      if (prefersReducedMotion) {
+        // Reduced motion: stationary dots at exact "BS" letter targets
+        for (let i = 0; i < dots.length; i += 1) {
+          dots[i].x = dots[i].tx;
+          dots[i].y = dots[i].ty;
+        }
+        return;
+      }
+
+      // Determine head target: pointer vs slow Lissajous drift after 1.5s idle
+      const isIdle = (nowMs - pointer.lastInputTime) > DOT_CONFIG.IDLE_TIMEOUT_MS;
+      let guideX = pointer.x;
+      let guideY = pointer.y;
+
+      if (isIdle) {
+        const rx = Math.min(vw * 0.26, 260);
+        const ry = Math.min(vh * 0.2, 175);
+        guideX = vw * 0.5 + Math.sin(timeSec * 1.15) * rx;
+        guideY = vh * 0.5 + Math.sin(timeSec * 1.72 + Math.PI * 0.25) * ry;
+      }
+
+      const headLerp = 1 - Math.pow(1 - DOT_CONFIG.HEAD_LERP, step);
+      const chainLerp = 1 - Math.pow(1 - DOT_CONFIG.CHAIN_LERP, step);
+      const friction = Math.pow(DOT_CONFIG.FRICTION, step);
+
+      // Weight = progress eased with power2.in (p^2)
+      const p = Math.max(0, Math.min(1, state.progress));
+      const letterWeight = state.mode === 'transition' ? 1 : (p * p);
+
+      // Subtle cursor twitch even when mostly formed as letters (fades to 0 at 100% lock)
+      const twitchStrength = state.mode === 'transition'
+        ? 0
+        : Math.sin(p * Math.PI) * 18;
+
+      const cx = vw * 0.5;
+      const cy = vh * 0.5;
+
+      for (let i = 0; i < dots.length; i += 1) {
+        const d = dots[i];
+
+        // 1. Update free / snake-trail coordinate
+        if (d.isCoreTrail) {
+          if (i === 0) {
+            d.fx += (guideX - d.fx) * headLerp;
+            d.fy += (guideY - d.fy) * headLerp;
+          } else {
+            const leader = dots[i - 1];
+            d.fx += (leader.fx - d.fx) * chainLerp;
+            d.fy += (leader.fy - d.fy) * chainLerp;
+          }
+        } else {
+          // Spawned letter-fill dots orbit softly around their assigned core trail node
+          const anchor = dots[d.anchorTrailIndex];
+          const ox = anchor.fx + Math.cos(timeSec * 1.8 + d.orbitPhase) * d.orbitRadius;
+          const oy = anchor.fy + Math.sin(timeSec * 1.8 + d.orbitPhase) * d.orbitRadius;
+          d.fx += (ox - d.fx) * (chainLerp * 0.65);
+          d.fy += (oy - d.fy) * (chainLerp * 0.65);
+        }
+
+        // Apply click-burst velocity & decay with ~0.92 friction
+        d.fx += d.vx * step;
+        d.fy += d.vy * step;
+        d.vx *= friction;
+        d.vy *= friction;
+
+        // 2. Compute "BS" letter coordinate (with pulse scale & final radial explosion)
+        let lx = cx + (d.tx - cx) * state.formationScale;
+        let ly = cy + (d.ty - cy) * state.formationScale;
+
+        // Near end of loading, letters twitch gently toward the live cursor
+        if (twitchStrength > 0.1 && !isIdle) {
+          const cdx = guideX - lx;
+          const cdy = guideY - ly;
+          const cdist = Math.max(40, Math.hypot(cdx, cdy));
+          const pull = Math.min(1, 140 / cdist) * twitchStrength;
+          lx += (cdx / cdist) * pull;
+          ly += (cdy / cdist) * pull;
+        }
+
+        // Final radial burst explosion at 100%
+        if (state.explosionProgress > 0) {
+          const burstDist = state.explosionProgress * d.burstReach;
+          lx += d.burstDirX * burstDist;
+          ly += d.burstDirY * burstDist;
+        }
+
+        // 3. Blend between free snake-trail position and "BS" letter target
+        d.x = d.fx + (lx - d.fx) * letterWeight + d.vx * (1 - letterWeight * 0.65);
+        d.y = d.fy + (ly - d.fy) * letterWeight + d.vy * (1 - letterWeight * 0.65);
+      }
+    }
+
+    /* =========================================================================
+       7. RENDER GLOWING DOTS USING CACHED ADDITIVE SPRITES
+       ========================================================================= */
+    function drawDots() {
+      ctx.clearRect(0, 0, vw, vh);
+      if (state.mode === 'stopped' || state.canvasAlpha <= 0.001) return;
+
+      // Post-loader 6-dot homepage custom cursor
+      if (state.mode === 'cursor') {
+        if (!isFinePointer || !pointer.hasMoved) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = cursorDots.length - 1; i >= 0; i -= 1) {
+          const cd = cursorDots[i];
+          const sprite = glowSprites[cd.spriteIndex];
+          const drawRadius = cd.size * state.hoverScale * 1.45;
+          ctx.globalAlpha = cd.alpha * state.canvasAlpha;
+          ctx.drawImage(
+            sprite,
+            cd.x - drawRadius,
+            cd.y - drawRadius,
+            drawRadius * 2,
+            drawRadius * 2
+          );
+        }
+        ctx.restore();
+        return;
+      }
+
+      const p = Math.max(0, Math.min(1, state.progress));
+      const letterWeight = state.mode === 'transition' ? 1 : (p * p);
+      const explosionScale = 1 + state.explosionProgress * 2.8;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Draw from tail to head so hotter leading dots glow cleanly on top
+      for (let i = dots.length - 1; i >= 0; i -= 1) {
+        const d = dots[i];
+
+        // Extra dots (> 40) fade in smoothly once progress passes their spawn threshold
+        let spawnAlpha = 1;
+        if (!d.isCoreTrail && !prefersReducedMotion) {
+          spawnAlpha = Math.max(0, Math.min(1, (p - d.spawnAt) / 0.16));
+        } else if (prefersReducedMotion) {
+          spawnAlpha = Math.max(0.18, p);
+        }
+        if (spawnAlpha <= 0.005) continue;
+
+        const diameter =
+          (d.baseSize + (DOT_CONFIG.LETTER_DOT_SIZE - d.baseSize) * letterWeight) *
+          explosionScale;
+        // Cached glow sprite extends 2.2x core diameter for soft halo without shadowBlur cost
+        const spriteHalf = diameter * 1.15;
+
+        const alpha =
+          (d.baseAlpha + (0.92 - d.baseAlpha) * letterWeight) *
+          spawnAlpha *
+          state.canvasAlpha *
+          (1 - state.explosionProgress * 0.55);
+
+        if (alpha <= 0.004) continue;
+
+        ctx.globalAlpha = Math.min(1, alpha);
+        const sprite = glowSprites[d.spriteIndex];
+        ctx.drawImage(
+          sprite,
+          d.x - spriteHalf,
+          d.y - spriteHalf,
+          spriteHalf * 2,
+          spriteHalf * 2
+        );
+      }
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       8. BURST TO HERO (GSAP 3: SNAP -> PULSE 1->1.08->1 -> RADIAL BURST + REVEAL)
+       ========================================================================= */
+    function burstToHero() {
+      state.mode = 'transition';
+      state.progress = 1;
+
+      if (prefersReducedMotion) {
+        const tl = gsap.timeline();
+        tl.to([counterEl, hintEl], { opacity: 0, duration: 0.25 }, 0);
+        tl.set(heroSurfaceEl, { clipPath: 'circle(150% at 50% 50%)', opacity: 0 }, 0.1);
+        tl.to(heroSurfaceEl, { opacity: 1, duration: 0.5, ease: 'power2.inOut' }, 0.1);
+        tl.to(state, {
+          canvasAlpha: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+          onComplete: () => {
+            state.mode = 'stopped';
+            canvas.classList.add('is-cursor-trail');
+          }
+        }, 0.15);
+        return tl;
+      }
+
+      const tl = gsap.timeline();
+
+      // Fade out loader counter & movement hint
+      tl.to([counterEl, hintEl], {
+        opacity: 0,
+        y: 8,
+        duration: 0.28,
+        ease: 'power2.in'
+      }, 0);
+
+      // Step 1: Formed "BS" letters lock in and pulse once (scale 1 -> 1.08 -> 1)
+      tl.to(state, {
+        formationScale: 1.08,
+        duration: TIMING.PULSE_UP_DURATION,
+        ease: 'power2.out'
+      }, 0.06);
+
+      tl.to(state, {
+        formationScale: 1,
+        duration: TIMING.PULSE_DOWN_DURATION,
+        ease: 'power2.inOut'
+      });
+
+      // Step 2: Every dot bursts radially outward while circular clip-path reveals Hero from center
+      tl.to(state, {
+        explosionProgress: 1,
+        duration: TIMING.BURST_DURATION,
+        ease: EXPO_IN_OUT
+      }, '+=0.04');
+
+      tl.fromTo(heroSurfaceEl,
+        { clipPath: 'circle(0% at 50% 50%)' },
+        {
+          clipPath: 'circle(150% at 50% 50%)',
+          duration: TIMING.BURST_DURATION,
+          ease: EXPO_IN_OUT
+        },
+        '<'
+      );
+
+      tl.fromTo(heroBgMediaEl,
+        { scale: 1.22 },
+        {
+          scale: 1.04,
+          duration: TIMING.BURST_DURATION * 1.1,
+          ease: 'power3.out'
+        },
+        '<'
+      );
+
+      // Dissolve loader burst particles and switch canvas to 6-dot homepage cursor trail
+      tl.to(state, {
+        canvasAlpha: 0,
+        duration: 0.28,
+        ease: 'power2.out',
+        onComplete: () => {
+          activateCursorTrail();
+        }
+      }, '-=0.26');
+
+      return tl;
+    }
+
+    function activateCursorTrail() {
+      canvas.classList.add('is-cursor-trail');
+      if (prefersReducedMotion || !isFinePointer) {
+        state.mode = 'stopped';
+        return;
+      }
+
+      for (let i = 0; i < cursorDots.length; i += 1) {
+        cursorDots[i].x = pointer.x;
+        cursorDots[i].y = pointer.y;
+      }
+
+      state.mode = 'cursor';
+      gsap.to(state, {
+        canvasAlpha: 1,
+        duration: 0.4,
+        ease: 'power2.out'
+      });
+    }
+
+    /* =========================================================================
+       9. REVEAL HERO HEADLINE, NAV, SCROLL HINT & SMOOTH PARALLAX SCROLL
+       ========================================================================= */
+    function revealHero(isInstantFade = false) {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          document.body.classList.remove('is-locked');
+          initSmoothScroll();
+        }
+      });
+
+      tl.to(headlineLines, {
+        y: '0%',
+        duration: isInstantFade ? 0.65 : TIMING.HEADLINE_DURATION,
+        stagger: TIMING.HEADLINE_STAGGER,
+        ease: 'power4.out'
+      }, 0);
+
+      tl.to(navEl, {
+        opacity: 1,
+        y: 0,
+        duration: 0.65,
+        ease: 'power3.out'
+      }, 0.16);
+
+      tl.to(scrollHintEl, {
+        opacity: 1,
+        y: 0,
+        duration: 0.65,
+        ease: 'power3.out'
+      }, 0.22);
+
+      return tl;
+    }
+
+    function initSmoothScroll() {
+      const parallaxImgs = document.querySelectorAll('[data-parallax]');
+
+      const updateParallax = (scrollY) => {
+        if (prefersReducedMotion) return;
+
+        // Gentle hero background & copy parallax
+        if (scrollY <= vh * 1.25) {
+          const ratio = scrollY / vh;
+          heroBgMediaEl.style.transform = `translate3d(0, ${(scrollY * 0.42).toFixed(1)}px, 0) scale(${(1.04 + ratio * 0.05).toFixed(4)})`;
+          heroContentEl.style.transform = `translate3d(0, ${(scrollY * 0.24).toFixed(1)}px, 0)`;
+        }
+
+        // Gentle parallax on project section imagery
+        parallaxImgs.forEach((img) => {
+          const rect = img.parentElement.getBoundingClientRect();
+          if (rect.bottom < -100 || rect.top > vh + 100) return;
+          const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+          const factor = parseFloat(img.dataset.parallax || '0.12');
+          const yShift = centerOffset * rect.height * factor * -1.4;
+          img.style.transform = `translate3d(0, ${yShift.toFixed(2)}px, 0)`;
+        });
+      };
+
+      if (typeof Lenis !== 'undefined' && !prefersReducedMotion) {
+        lenisInstance = new Lenis({
+          duration: 1.15,
+          smoothWheel: true
+        });
+
+        lenisInstance.on('scroll', ({ scroll }) => {
+          updateParallax(scroll);
+        });
+
+        gsap.ticker.add((time) => {
+          lenisInstance.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+      } else {
+        window.addEventListener('scroll', () => {
+          updateParallax(window.scrollY || window.pageYOffset);
+        }, { passive: true });
+      }
+
+      updateParallax(window.scrollY || 0);
+    }
+
+    /* =========================================================================
+       10. MAIN LOOP & FIRST-VISIT SESSION ORCHESTRATION
+       ========================================================================= */
+    function startRenderLoop() {
+      let lastTime = performance.now();
+
+      function frame(now) {
+        const dtSec = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        if (state.mode !== 'stopped') {
+          updateDots(dtSec, now);
+          drawDots();
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    async function boot() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('replay') === '1') {
+        try {
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch (_) {}
+      }
+
+      let hasVisitedInSession = false;
+      try {
+        hasVisitedInSession = sessionStorage.getItem(SESSION_KEY) === '1';
+      } catch (_) {}
+
+      window.scrollTo(0, 0);
+      initDots();
+      handlePointer();
+      window.addEventListener('resize', resizeCanvas);
+      startRenderLoop();
+
+      // Return visit in same session -> skip full intro and fade directly into hero + 6-dot cursor
+      if (hasVisitedInSession) {
+        counterEl.style.display = 'none';
+        hintEl.style.display = 'none';
+        heroSurfaceEl.style.clipPath = 'circle(150% at 50% 50%)';
+        state.canvasAlpha = 0;
+        activateCursorTrail();
+
+        gsap.fromTo(heroEl, { opacity: 0 }, {
+          opacity: 1,
+          duration: TIMING.RETURN_FADE_DURATION,
+          ease: 'power2.out'
+        });
+        revealHero(true);
+        return;
+      }
+
+      // First visit -> preload images + fonts while converging trail into "BS"
+      await preload((progress) => {
+        state.progress = progress;
+        const pct = Math.round(progress * 100);
+        counterEl.textContent = String(pct).padStart(3, '0');
+      });
+
+      try {
+        sessionStorage.setItem(SESSION_KEY, '1');
+      } catch (_) {}
+
+      const master = gsap.timeline();
+      master.add(burstToHero());
+      master.add(revealHero(false), '-=0.38');
+    }
+
+    replayBtn.addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch (_) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('replay', '1');
+      window.location.href = url.toString();
+    });
+
+    boot();
+  </script>
+</body>
+</html>

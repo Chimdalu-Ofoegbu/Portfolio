@@ -1,5 +1,50 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node \"Gemini Portfolio Build/tools/version-assets.mjs\"",
+  "outputDirectory": "Gemini Portfolio Build",
+  "redirects": [
+    {
+      "source": "/resume",
+      "destination": "https://drive.google.com/file/d/18WaBzo80qEtaEEbQslgGcwyRJrzAWxjB/view?usp=drivesdk",
+      "permanent": false
+    },
+    {
+      "source": "/Chimdalu-Product-Design-Resume.pdf",
+      "destination": "https://drive.google.com/file/d/18WaBzo80qEtaEEbQslgGcwyRJrzAWxjB/view?usp=drivesdk",
+      "permanent": false
+    },
+    {
+      "source": "/spotlight/:slug*",
+      "destination": "/work.html",
+      "permanent": false
+    },
+    {
+      "source": "/editor",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/api/og",
+      "destination": "/assets/share/bensage.jpg",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:file(.*\\.(?:css|js|avif|webp|jpg|jpeg|png|gif|svg|ico|mp4|webm|woff|woff2|ttf|otf|pdf))",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }

@@ -1,0 +1,5196 @@
+/* ==========================================================================
+   Design Tokens — Extracted from Figma (Portfolio Design — 6909:6476)
+   ========================================================================== */
+/* Aeonik is self-hosted so visitors without it installed still see it.
+   Clash Display is loaded from Fontshare in index.html. */
+@font-face {
+  font-family: 'Aeonik';
+  src: local('Aeonik Light'), local('Aeonik-Light'),
+    url('assets/fonts/Aeonik-Light.woff2?v=85a636dc') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Aeonik';
+  src: local('Aeonik Regular'), local('Aeonik-Regular'),
+    url('assets/fonts/Aeonik-Regular.woff2?v=7ebabfba') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Aeonik';
+  src: local('Aeonik Medium'), local('Aeonik-Medium'),
+    url('assets/fonts/Aeonik-Medium.woff2?v=e1a0ee0a') format('woff2');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette from Bensage Color Variants (7185:8795) */
+  --color-bg-deep: #103d20;
+  --color-bg-muted: #174d2a;
+  --color-accent: #94d96c;
+  --color-lime: #bff000;
+  --color-sage: #618c48;
+  --color-hero-card: #f5f5f5;
+  --color-intro-card: #d9d9d9;
+  --color-card-stroke: #030303;
+  --color-logo-shade: #2e501a;
+  /* Small text on the page or card background: links, labels and values, and
+     a quieter tone for categories, dates and notes. Both stay at 4.5:1 or more
+     in every palette. Headings and filled areas use the accent itself. */
+  --color-text: var(--color-accent);
+  --color-text-soft: color-mix(in srgb, var(--color-accent) 74%, var(--color-bg-deep));
+  /* Cursor trail colour. The trail uses mix-blend-mode: difference, so this is
+     picked to show as a brand colour over the page background. */
+  --cursor-ink: #a4ff8c;
+
+  /* Typography */
+  --font-display: 'Clash Display', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Aeonik', 'DM Sans', system-ui, -apple-system, sans-serif;
+
+  /* Layout Metrics (1440px canonical canvas -> 1312px inner + 64px gutters) */
+  --page-max-width: 1440px;
+  --container-max-width: 1312px;
+  --gutter: 64px;
+}
+
+/* ==========================================================================
+   Colour palettes. The <head> script picks one per page load and sets
+   html[data-palette]: black & white on the first visit, then each refresh
+   cycles green -> cream -> navy -> black & white. Green is the :root default.
+   ========================================================================== */
+html[data-palette='mono'] {
+  --color-bg-deep: #0a0a0a;
+  --color-bg-muted: #222222;
+  --color-accent: #ffffff;
+  --color-lime: #ffffff;
+  --color-sage: #8c8c8c;
+  --color-hero-card: #f5f5f5;
+  --color-intro-card: #d9d9d9;
+  --color-logo-shade: #000000;
+  --color-text-soft: color-mix(in srgb, var(--color-accent) 62%, var(--color-bg-deep));
+  --cursor-ink: #ffffff;
+}
+
+html[data-palette='cream'] {
+  /* Figma 6998:6714 "landing (light cream)" */
+  --color-bg-deep: #fef4ea;
+  --color-bg-muted: #f6dcd1;
+  --color-accent: #c25b3c;
+  --color-lime: #e8643c;
+  --color-sage: #d18167;
+  --color-hero-card: #f4a989;
+  --color-intro-card: #f6dcd1;
+  --color-logo-shade: #fef4ea;
+  /* The terracotta is too light for small text here, so it gets deeper tones */
+  --color-text: #8f3c22;
+  --color-text-soft: #9b5640;
+  --work-desc-color: var(--color-text-soft);
+  --ix-num-active: var(--color-text);
+  --chip-fill: #aa4f34;
+  --modal-desc-color: var(--color-text-soft);
+  --cursor-ink: #3c99ae;
+  /* On this light theme the project cards get a softer, warm-tinted shadow,
+     and the cards stacked behind fade much less. */
+  --work-sheet-shadow: 0 -10px 40px -32px rgba(122, 56, 34, 0.12),
+    0 26px 70px -38px rgba(122, 56, 34, 0.2);
+  --work-dim-color: #7a3822;
+  --work-dim-strength: 0.35;
+}
+
+html[data-palette='navy'] {
+  /* Figma 6999:6761 "landing (navy blue)" */
+  --color-bg-deep: #2d3e5c;
+  --color-bg-muted: #394b6c;
+  --color-accent: #f6f0e2;
+  --color-lime: #e1a93a;
+  --color-sage: #8a96a8;
+  --color-hero-card: #e1a93a;
+  --color-intro-card: #394b6c;
+  --color-logo-shade: #2d3e5c;
+  --color-text-soft: color-mix(in srgb, var(--color-accent) 62%, var(--color-bg-deep));
+  --cursor-ink: #ffe796;
+}
+
+.btn-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: var(--color-bg-deep);
+  color: var(--color-accent);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Phones must not enlarge the text when turned sideways */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg-deep);
+  color: var(--color-accent);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, dl, dd, ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.page-wrapper {
+  width: 100%;
+  overflow-x: clip;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container-max-width) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ==========================================================================
+   1. Header (y = 57.35px, logo = 253.971 x 50.062)
+   ========================================================================== */
+.site-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 57.35px;
+  transition: opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.brand-logo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.brand-logo-link:hover {
+  opacity: 0.88;
+}
+
+.brand-logo-wrap {
+  width: 169.314px;
+  height: 33.374px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+.brand-logo-svg {
+  display: block;
+  flex-shrink: 0;
+  transform: scale(0.6667);
+  transform-origin: center center;
+}
+
+/* ==========================================================================
+   2. Hero Section (card 1024 x 572, centered horizontal marquee)
+   ========================================================================== */
+.hero-section {
+  margin-top: 0;
+  min-height: calc(100svh - 91px);
+  padding-top: clamp(96px, 11vh, 168px);
+  padding-bottom: clamp(56px, 7vh, 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-card-entrance {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  transform-origin: center 65%;
+  will-change: transform, opacity;
+}
+
+.hero-portrait-card {
+  position: relative;
+  /* 1024px on a full-size screen. It never passes 80% of the width, so the
+     ticker shows on both sides, or the height left under the header, so a
+     short laptop screen sees the whole card. script.js reads the result. */
+  width: min(1024px, 80vw, max(280px, calc((100svh - var(--hero-chrome, 250px)) * 1.79)));
+  aspect-ratio: 1024 / 572;
+  background-color: var(--color-hero-card);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: calc(var(--card-radius, 16px) / var(--s, 1));
+  transform: translate3d(0, var(--py, 0px), 0) scale(var(--s, 1));
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.hero-showreel-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ticker-clip {
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-ticker-clip {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translate3d(0, calc(-50% + var(--py, 0px)), 0);
+  will-change: transform;
+}
+
+.hero-ticker-entrance {
+  width: 100%;
+  will-change: transform, opacity;
+}
+
+/* Hero Landing Entrance Choreography States */
+body.intro-pre .site-header {
+  opacity: 0;
+  transform: translate3d(0, -20px, 0);
+  transition: none;
+}
+
+body.intro-pre[data-intro-style="dots"] .hero-card-entrance {
+  opacity: 0;
+  transform: translate3d(0, 155px, 0) scale(0.68) rotate(-4.5deg);
+  transition: none;
+}
+
+body.intro-pre[data-intro-style="greetings"] .hero-card-entrance {
+  opacity: 0;
+  transform: none;
+  transition: none;
+}
+
+body.intro-pre .hero-ticker-entrance {
+  opacity: 0;
+  transform: translate3d(170px, 0, 0);
+  transition: none;
+}
+
+body.intro-entering .hero-card-entrance,
+body.intro-ready .hero-card-entrance {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  transition: opacity 0.55s ease 0.04s,
+              transform 1.02s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
+}
+
+body[data-intro-style="greetings"] .hero-card-entrance {
+  transform-origin: center center;
+}
+
+body.intro-entering[data-intro-style="greetings"] .hero-card-entrance {
+  transition: transform 0.94s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.intro-ready[data-intro-style="greetings"] .hero-card-entrance {
+  transition: none;
+}
+
+body.intro-entering .hero-ticker-entrance,
+body.intro-ready .hero-ticker-entrance {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.12s,
+              transform 0.98s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+}
+
+.display-ticker {
+  display: flex;
+  align-items: baseline;
+  width: max-content;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.2314;
+  white-space: pre;
+  will-change: transform;
+}
+
+.marquee-track {
+  --marquee-duration: 32s;
+  animation: marquee-scroll var(--marquee-duration) linear infinite;
+  animation-delay: -13.2s;
+}
+
+.marquee-group {
+  display: inline-block;
+  flex-shrink: 0;
+  white-space: pre;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.display-ticker .ticker-word {
+  font-size: 271.231px;
+}
+
+.display-ticker .ticker-dot {
+  font-size: 169.52px;
+}
+
+.hero-ticker {
+  color: var(--color-accent);
+}
+
+/* ==========================================================================
+   3. About / Bio Section (pushed below first hero fold, original 70.803px scale,
+      word-by-word scroll illumination)
+   ========================================================================== */
+.about-section {
+  margin-top: clamp(160px, 20vh, 260px);
+}
+
+.bio-copy {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 70.803px;
+  line-height: 1.44;
+  text-transform: uppercase;
+  color: var(--color-bg-muted);
+  letter-spacing: 0;
+}
+
+.bio-line {
+  display: block;
+}
+
+.bio-lead {
+  color: var(--color-accent);
+}
+
+.bio-phrase {
+  color: var(--color-bg-muted);
+}
+
+.bio-word {
+  color: var(--color-bg-muted);
+  color: color-mix(in srgb, var(--bio-ink, var(--color-accent)) var(--w, 0%), var(--color-bg-muted));
+}
+
+.resume-cta-row {
+  margin-top: 64px;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Shared Pill Buttons (Default + Exact Figma Hover Variants)
+   ========================================================================== */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 23px 55px;
+  border-radius: 132px;
+  border: 1px solid var(--color-accent);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.225;
+  white-space: nowrap;
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-pill .icon-default,
+.btn-pill .icon-hover {
+  display: block;
+  flex-shrink: 0;
+}
+
+.btn-pill .icon-hover {
+  display: none;
+}
+
+.btn-pill:hover .icon-default,
+.btn-pill:focus-visible .icon-default {
+  display: none;
+}
+
+.btn-pill:hover .icon-hover,
+.btn-pill:focus-visible .icon-hover {
+  display: block;
+}
+
+/* Outlined Button -> Solid Accent on Hover (Get résumé & See all projects) */
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+.btn-outline:hover,
+.btn-outline:focus-visible {
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+/* Solid Button -> Outlined Accent on Hover (view project) */
+.btn-solid {
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+.btn-solid:hover,
+.btn-solid:focus-visible {
+  background-color: transparent;
+  color: var(--color-text);
+}
+
+.resume-btn {
+  width: 383.221px;
+  min-height: 97px;
+}
+
+.resume-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   4. Spotlight Projects Section (Banner at y = 2869, gap = 395.40px)
+   ========================================================================== */
+.spotlight-section {
+  margin-top: 395.4px;
+}
+
+.spotlight-ticker-clip {
+  width: 100%;
+}
+
+.spotlight-banner {
+  display: flex;
+  align-items: baseline;
+  width: max-content;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 152px;
+  line-height: 1.23;
+  color: var(--color-accent);
+  white-space: pre;
+  will-change: transform;
+}
+
+.spotlight-marquee-track {
+  --marquee-duration: 16s;
+  animation-delay: -5.5s;
+}
+
+/* Selected Work deck. Each card pins below the top of the screen and, as the
+   next card slides over it, shrinks and darkens slightly so the coloured
+   folder tabs stay stacked (scroll behaviour modelled on justkamalthings.com).
+   script.js sets --o (pin offset), --dim and the scale transform. */
+/* Space between the Spotlight ticker and the first card; it includes room
+   for the first card's folder tab, which sits above the card. */
+.work {
+  margin-top: clamp(104px, 9vw, 140px);
+}
+
+.work-deck {
+  position: relative;
+}
+
+.work-card {
+  --ac: var(--color-accent);
+  position: sticky;
+  top: calc(64px + var(--o, 0px));
+  margin-top: clamp(96px, 9vw, 128px);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.work-card:first-child {
+  margin-top: 0;
+}
+
+.work-card:nth-child(2) {
+  --o: 14px;
+}
+
+.work-card:nth-child(3) {
+  --o: 28px;
+}
+
+.work-tab {
+  position: absolute;
+  left: clamp(22px, 3vw, 44px);
+  bottom: calc(100% - 1px);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 8px 12px;
+  border-radius: 14px 14px 0 0;
+  background-color: var(--chip-fill, var(--ac));
+  /* Same colour as the card the tab sits on, so the label reads as cut out of it. */
+  color: color-mix(in srgb, var(--color-bg-deep) 93%, var(--color-accent));
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+/* Number badge: a card-coloured pill with the number in the tab's colour,
+   so it follows whichever colour theme is active. */
+.work-tab b {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 93%, var(--color-accent));
+  color: var(--chip-fill, var(--ac));
+  font-weight: 500;
+}
+
+.work-sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  gap: clamp(24px, 3.4vw, 56px);
+  align-items: center;
+  min-height: min(72vh, 640px);
+  padding: clamp(22px, 3vw, 44px);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+  border-radius: 28px;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 93%, var(--color-accent));
+  box-shadow: var(--work-sheet-shadow,
+    0 -18px 50px -36px rgba(0, 0, 0, 0.35), 0 28px 60px -32px rgba(0, 0, 0, 0.5));
+  overflow: hidden;
+}
+
+.work-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--work-dim-color, #000000);
+  opacity: calc(var(--dim, 0) * var(--work-dim-strength, 1));
+  pointer-events: none;
+}
+
+.work-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.work-copy h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(40px, 5vw, 76px);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: var(--color-accent);
+}
+
+.work-desc {
+  max-width: 46ch;
+  text-wrap: pretty;
+  font-size: clamp(15px, 1.15vw, 18px);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--work-desc-color, color-mix(in srgb, var(--color-accent) 82%, var(--color-bg-deep)));
+}
+
+.work-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  /* On top of the 18px column gap: 36px between the text and the button */
+  margin-top: 18px;
+}
+
+.work-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 30px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background-color: var(--color-bg-deep);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1;
+  box-shadow: 5px 5px 0 var(--ac);
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.work-cta:hover,
+.work-cta:focus-visible {
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+.work-cta-icon {
+  width: 20px;
+  height: 20px;
+  transform: rotate(90deg);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.work-cta:hover .work-cta-icon,
+.work-cta:focus-visible .work-cta-icon {
+  transform: translateX(4px) rotate(90deg);
+}
+
+.work-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.work-pills li,
+.work-pills a {
+  display: inline-flex;
+  padding: 8px 13px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.work-pills li:has(a) {
+  padding: 0;
+  border: none;
+}
+
+.work-pills a {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.work-pills a:hover,
+.work-pills a:focus-visible {
+  background-color: var(--chip-fill, var(--color-accent));
+  color: var(--color-bg-deep);
+}
+
+.work-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: var(--color-bg-muted);
+  box-shadow: 10px 10px 0 var(--ac);
+  cursor: pointer;
+}
+
+.work-media video {
+  pointer-events: none;
+}
+
+.work-media :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-media:hover :is(img, video),
+.work-media:focus-visible :is(img, video) {
+  transform: scale(1.04);
+}
+
+/* Magnetic buttons: script.js pulls each button toward a nearby pointer and
+   nudges its label the other way, using the `translate` property so it stacks
+   with any transform a button already has. The label rolls out and back in on
+   enter and leave (modelled on Codrops "Magnetic Buttons", 2020). */
+.magnetic-text,
+.magnetic-inner {
+  display: inline-flex;
+  flex-direction: inherit;
+  align-items: center;
+  justify-content: inherit;
+  gap: inherit;
+}
+
+/* Custom cursor: a springy trail that follows the pointer, plus a label that
+   wipes in over [data-cursor="text"] targets (modelled on mschristensen.com).
+   Built by script.js on mouse devices only. */
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+
+/* While the cursor is on the page, hiding and showing the trail over
+   clickable things is instant; it only fades when the mouse leaves. */
+body.cursor-on .cursor-trail {
+  opacity: 1;
+  transition: none;
+}
+
+body.cursor-on.cursor-hide .cursor-trail {
+  opacity: 0;
+}
+
+.cursor-follow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+body.cursor-on .cursor-follow {
+  opacity: 1;
+  transition: none;
+}
+
+body.cursor-on.cursor-hide .cursor-follow {
+  opacity: 0;
+}
+
+.cursor-label {
+  position: absolute;
+  top: 12px;
+  left: 28px;
+  padding: 8px 10px;
+  border-radius: 2px;
+  background-color: var(--cursor-ink);
+  color: #000000;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 14px;
+  white-space: nowrap;
+  visibility: hidden;
+  transform-origin: left top;
+  transform: translate(calc(var(--cc-ox, 0) * 1px), calc(var(--cc-oy, 0) * 1px)) rotate(calc(var(--cc-r, 0) * 1deg));
+  will-change: transform, clip-path, opacity;
+}
+
+.cursor-label.is-left {
+  left: auto;
+  right: 28px;
+  transform-origin: right top;
+}
+
+.cursor-char {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* The pointer: a black arrow with a white outline and a "You" tag, locked to
+   the mouse. It stands in for the system cursor while the custom cursor is on
+   and is not blended, so it reads the same on every theme. */
+body.cursor-on,
+body.cursor-on * {
+  cursor: none !important;
+}
+
+.cursor-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+}
+
+body.cursor-on .cursor-pointer {
+  opacity: 1;
+}
+
+/* The arrow's tip sits exactly on the mouse position. */
+.cursor-arrow {
+  position: absolute;
+  top: -3.2px;
+  left: -5.5px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
+}
+
+/* Over clickable things the arrow swaps for a pointing hand, whose
+   fingertip sits on the mouse position. The swap is instant both ways. */
+.cursor-hand {
+  position: absolute;
+  top: -2.5px;
+  left: -10px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
+  opacity: 0;
+}
+
+.cursor-pointer.is-click .cursor-arrow {
+  opacity: 0;
+}
+
+.cursor-pointer.is-click .cursor-hand {
+  opacity: 1;
+}
+
+/* The hand is a little bigger than the arrow: nudge the tag clear of it. */
+.cursor-pointer.is-click .cursor-you {
+  top: 23px;
+  left: 15px;
+}
+
+.cursor-you {
+  position: absolute;
+  top: 19px;
+  left: 13px;
+  padding: 4px 8px 5px;
+  border-radius: 6px;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 2px 6px rgba(0, 0, 0, 0.25);
+  transform-origin: left top;
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cursor-pointer.tag-off .cursor-you {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+/* See All Projects Full-Width Pill (y = 6552.85, gap = 192px) */
+.all-projects-row {
+  margin-top: 192px;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.see-all-btn {
+  width: 100%;
+  height: 112px;
+}
+
+.eye-icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. Intro / Contact Section (y = 7184, gap = 519.15px)
+   ========================================================================== */
+.intro-section {
+  margin-top: 519.15px;
+}
+
+.intro-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.intro-lead {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 64px;
+  line-height: 1.203;
+  color: var(--color-accent);
+  margin-bottom: -0.09em;
+}
+
+.intro-lead span {
+  display: block;
+}
+
+/* Book an Intro reel. The stroke takes the theme's main colour and keeps
+   the frame visible where the reel's near-black background meets a dark
+   page. The background colour matches the reel's own, so the frame looks
+   right before it loads. */
+.intro-media-card {
+  width: 672px;
+  max-width: 51.22%;
+  height: 240px;
+  border: 2px solid var(--color-accent);
+  border-radius: 16px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #060b07;
+}
+
+/* The reel is wider than the frame (about 4.3:1); its content sits in the
+   middle 42%, so cropping the empty sides never cuts it off. */
+.intro-media-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* Book an Intro Interactive Wipe CTA (y = 7455.59, gap = 31.59px) */
+.book-intro-cta {
+  position: relative;
+  display: block;
+  margin-top: 31.59px;
+  width: calc(100% + 8px);
+  max-width: 1320.052px;
+  min-height: 216px;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.book-intro-layer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 216px;
+  gap: 16px;
+}
+
+.book-intro-default {
+  color: var(--color-accent);
+}
+
+.book-intro-wipe {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.book-intro-cta:hover .book-intro-wipe,
+.book-intro-cta:focus-visible .book-intro-wipe {
+  clip-path: inset(0 0% 0 0);
+}
+
+.book-intro-text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 176px;
+  line-height: 1.227;
+  white-space: nowrap;
+}
+
+.book-intro-arrow-box {
+  width: 176.052px;
+  height: 176.052px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.book-intro-arrow-scale {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+.book-intro-arrow-svg {
+  display: block;
+  flex-shrink: 0;
+  transform: rotate(-135deg);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-intro-cta:hover .book-intro-arrow-svg,
+.book-intro-cta:focus-visible .book-intro-arrow-svg {
+  transform: rotate(-135deg) translateY(-4px);
+}
+
+/* ==========================================================================
+   6. Footer (y = 7863.59, gap = 192px, height = 1075px, bg = #94d96c)
+   ========================================================================== */
+.site-footer {
+  margin-top: 192px;
+  width: 100%;
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+  overflow: hidden;
+}
+
+.footer-inner {
+  padding-top: 82.06px;
+  padding-bottom: 68.15px;
+  min-height: 1075px;
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-nav-grid {
+  display: grid;
+  grid-template-columns: 336px 304px minmax(0, 1fr);
+  align-items: start;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.footer-heading {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.1875;
+  color: var(--color-bg-deep);
+  text-transform: uppercase;
+  margin-bottom: 15.48px;
+}
+
+.footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3.75px;
+}
+
+.footer-list a {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 1.232;
+  color: var(--color-bg-deep);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.footer-list a:hover,
+.footer-list a:focus-visible {
+  opacity: 0.72;
+  transform: translateX(4px);
+}
+
+.footer-email-link {
+  white-space: nowrap;
+}
+
+/* Round "Back to top" button: its own row under the footer columns, pushed
+   to the right edge at every screen size. */
+.footer-back-top {
+  grid-column: 1 / -1;
+  justify-self: end;
+  margin-top: 24px;
+  width: 168px;
+  height: 168px;
+  border: 1.5px solid var(--color-bg-deep);
+  border-radius: 50%;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--color-bg-deep);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.footer-back-top:hover,
+.footer-back-top:focus-visible {
+  background-color: var(--color-bg-deep);
+  color: var(--color-accent);
+}
+
+.footer-back-top-icon {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.footer-back-top:hover .footer-back-top-icon,
+.footer-back-top:focus-visible .footer-back-top-icon {
+  transform: translateY(-4px);
+}
+
+@media (max-width: 1460px) {
+  .footer-list a.footer-email-link {
+    font-size: clamp(19px, 3.75vw, 54px);
+  }
+}
+
+/* Between tablet and wide desktop the column is narrower than that line */
+@media (min-width: 1025px) and (max-width: 1399px) {
+  .footer-list a.footer-email-link {
+    font-size: 3.45vw;
+  }
+}
+
+/* 29-item Mini Wordmark Strip */
+.footer-wordmark-strip-clip {
+  margin-top: 115px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.footer-wordmark-strip {
+  position: relative;
+  left: 50%;
+  width: max-content;
+  transform: translate3d(calc(-50% + var(--px, 0px)), 0, 0);
+  display: flex;
+  align-items: center;
+  will-change: transform;
+}
+
+.footer-mark-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.footer-mark-slot img {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Footer Giant Ticker */
+.footer-ticker-clip {
+  margin-top: 85px;
+}
+
+.footer-ticker {
+  color: var(--color-bg-deep);
+}
+
+.footer-copyright {
+  margin-top: auto;
+  padding-top: 109px;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.1875;
+  color: var(--color-bg-deep);
+}
+
+/* ==========================================================================
+   Interactive Modal & Toast
+   ========================================================================== */
+.project-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--color-bg-deep) 84%, transparent);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.project-modal-backdrop[hidden] {
+  display: none;
+}
+
+.project-modal-dialog {
+  width: min(920px, 100%);
+  max-height: 90vh;
+  max-height: calc(100dvh - 48px);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  background-color: var(--color-bg-deep);
+  border: 1px solid var(--color-accent);
+  border-radius: 28px;
+  padding: clamp(24px, 4vw, 44px);
+  color: var(--color-text);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+}
+
+.project-modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.project-modal-eyebrow {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.project-modal-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+.project-modal-close {
+  flex: none;
+  white-space: nowrap;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--color-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.project-modal-close:hover {
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+.project-modal-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.project-modal-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.project-modal-desc {
+  font-family: var(--font-sans);
+  font-size: clamp(16px, 1.8vw, 20px);
+  line-height: 1.55;
+  color: var(--modal-desc-color, var(--color-hero-card));
+}
+
+.project-modal-link {
+  display: inline-flex;
+  margin-top: 24px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.project-modal-link[hidden] {
+  display: none;
+}
+
+.project-modal-link:hover,
+.project-modal-link:focus-visible {
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+/* Booking pop-up: "Book an Intro" opens the Calendly scheduler here, styled
+   like the project pop-up. Calendly draws its own light page, so the
+   calendar area is white in every theme. */
+.booking-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--color-bg-deep) 84%, transparent);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.booking-modal[hidden] {
+  display: none;
+}
+
+.booking-modal.is-open {
+  opacity: 1;
+}
+
+.booking-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* Wide enough for Calendly's side-by-side layout (details + calendar) */
+  width: min(1240px, 100%);
+  height: min(860px, calc(100vh - 48px));
+  height: min(860px, calc(100dvh - 48px));
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--color-accent);
+  border-radius: 28px;
+  background-color: var(--color-bg-deep);
+  color: var(--color-text);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+  transform: translate3d(0, 24px, 0) scale(0.98);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.booking-modal.is-open .booking-dialog {
+  transform: none;
+}
+
+.booking-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.booking-eyebrow {
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.booking-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+.booking-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.booking-widget {
+  position: absolute;
+  inset: 0;
+}
+
+/* Our own loading note stands in for Calendly's dots */
+.booking-widget .calendly-spinner {
+  display: none;
+}
+
+.booking-status {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 0.6em 0.5em;
+  padding: 24px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #6b6b6b;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.booking-status a {
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  pointer-events: auto;
+}
+
+.booking-frame.is-ready .booking-status {
+  opacity: 0;
+}
+
+.booking-frame.is-ready .booking-status a {
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .project-modal-backdrop {
+    padding: 12px;
+  }
+
+  .project-modal-dialog {
+    max-height: calc(100dvh - 24px);
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .project-modal-top {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .project-modal-eyebrow {
+    font-size: 14px;
+  }
+
+  .project-modal-close {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 16px;
+  }
+
+  .project-modal-media {
+    border-radius: 14px;
+  }
+
+  /* Phones: a full-screen sheet, so the calendar gets every pixel */
+  .booking-modal {
+    padding: 0;
+  }
+
+  .booking-dialog {
+    gap: 12px;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding: 14px 12px max(12px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+  }
+
+  .booking-top {
+    padding-inline: 4px;
+  }
+
+  .booking-eyebrow {
+    font-size: 13px;
+  }
+
+  .booking-title {
+    font-size: 25px;
+  }
+
+  .booking-frame {
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-modal,
+  .booking-dialog {
+    transition: none;
+  }
+}
+
+.site-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 18px;
+  padding: 12px 28px;
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.site-toast[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Hero Landing Intro Preloader (Buttermax Liquid Dots + Figma Greetings Morph)
+   ========================================================================== */
+.goo-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  overflow: hidden;
+  pointer-events: all;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 72%, black);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.86s cubic-bezier(0.77, 0, 0.175, 1),
+              opacity 0.38s ease,
+              background-color 0.28s ease;
+}
+
+.intro-overlay.is-wiping {
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+
+.intro-overlay.is-transparent {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.intro-overlay.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-overlay.is-done {
+  display: none;
+  pointer-events: none;
+}
+
+.intro-curtain-accent {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  background-color: var(--color-accent);
+  z-index: 4;
+  pointer-events: none;
+  transition: height 0.42s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.intro-overlay.is-blade .intro-curtain-accent {
+  height: 14%;
+}
+
+/* Mode A: Buttermax Liquid Metaball Dot-Matrix */
+.intro-dots-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, var(--color-bg-deep) 0%, color-mix(in srgb, var(--color-bg-deep) 58%, black) 72%);
+}
+
+.intro-overlay[data-mode="greetings"] .intro-dots-stage {
+  display: none;
+}
+
+.intro-ghost-header {
+  position: absolute;
+  top: 57.35px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0.78;
+}
+
+.intro-dots-canvas-wrap {
+  position: relative;
+  width: min(460px, 84vw);
+  aspect-ratio: 1 / 1;
+  transition: transform 0.52s cubic-bezier(0.65, 0, 0.35, 1),
+              opacity 0.42s ease;
+}
+
+.intro-dots-canvas-wrap.is-collapsing {
+  transform: scale(0.76);
+  opacity: 0;
+}
+
+.intro-dots-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.intro-dots-goo {
+  filter: url("#bensage-goo");
+}
+
+/* Mode B: Creative Architectural Greetings Morph -> Seamless Hero Flow */
+.intro-greetings-stage {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  background-color: var(--loader-bg, var(--color-bg-deep));
+  color: var(--loader-fg, var(--color-accent));
+  transition: background-color 0.36s ease, color 0.24s ease;
+}
+
+.intro-greetings-stage.is-transparent {
+  background-color: transparent;
+}
+
+.intro-overlay[data-mode="greetings"] .intro-greetings-stage {
+  display: block;
+}
+
+.intro-greeting {
+  position: absolute;
+  left: 50%;
+  transform: translate3d(calc(-50% + var(--gx, 0px)), var(--gy, 0px), 0);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  /* Capped so the widest greeting ("Konnichiwa", about 5.1em) always fits
+     on screen with room for its sideways drift. */
+  font-size: clamp(40px, min(17.4vw, calc((100vw - 64px) / 5.3)), 271.231px);
+  line-height: 1.12;
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+  will-change: transform, opacity;
+  transition: opacity 0.52s ease;
+}
+
+.intro-greeting-top {
+  top: -0.04em;
+}
+
+.intro-greeting-bottom {
+  bottom: -0.06em;
+}
+
+.intro-greetings-stage.is-splitting .intro-greeting {
+  transition: transform 0.84s cubic-bezier(0.76, 0, 0.24, 1),
+              opacity 0.54s ease;
+}
+
+.intro-greetings-stage.is-splitting .intro-greeting-top {
+  transform: translate3d(calc(-50% + var(--gx, 0px) - var(--split-x, 70px)), -122%, 0);
+  opacity: 0;
+}
+
+.intro-greetings-stage.is-splitting .intro-greeting-bottom {
+  transform: translate3d(calc(-50% + var(--gx, 0px) + var(--split-x, 70px)), 122%, 0);
+  opacity: 0;
+}
+
+.intro-morph-box {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 272px;
+  height: 218px;
+  border-radius: 16px;
+  overflow: hidden;
+  transform: translate3d(-50%, -50%, 0);
+  background-color: var(--loader-box, var(--color-hero-card));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+  transition: width 0.26s cubic-bezier(0.2, 1.16, 0.32, 1),
+              height 0.26s cubic-bezier(0.2, 1.16, 0.32, 1),
+              opacity 0.12s linear;
+  will-change: width, height, opacity;
+}
+
+.intro-morph-box.is-handed-off {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-morph-video {
+  transform: scale(var(--vid-zoom, 1.2));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Architectural Viewfinder Reticle & #bff000 Selection Handles */
+.intro-reticle {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 272px;
+  height: 218px;
+  transform: translate3d(-50%, -50%, 0);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
+  pointer-events: none;
+  transition: width 0.26s cubic-bezier(0.2, 1.16, 0.32, 1),
+              height 0.26s cubic-bezier(0.2, 1.16, 0.32, 1),
+              opacity 0.42s ease;
+  will-change: width, height, top, left, opacity;
+}
+
+.intro-reticle.is-docking-hero {
+  transition: width 0.92s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.92s cubic-bezier(0.16, 1, 0.3, 1),
+              top 0.92s cubic-bezier(0.16, 1, 0.3, 1),
+              left 0.92s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.48s ease 0.36s;
+  opacity: 0;
+}
+
+.reticle-line {
+  position: absolute;
+  background-color: color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.reticle-line-top {
+  top: -1px;
+  left: -100vw;
+  right: -100vw;
+  height: 1px;
+}
+
+.reticle-line-bottom {
+  bottom: -1px;
+  left: -100vw;
+  right: -100vw;
+  height: 1px;
+}
+
+.reticle-line-left {
+  left: -1px;
+  top: -100vh;
+  bottom: -100vh;
+  width: 1px;
+}
+
+.reticle-line-right {
+  right: -1px;
+  top: -100vh;
+  bottom: -100vh;
+  width: 1px;
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background-color: var(--color-lime);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-lime) 45%, transparent);
+}
+
+.reticle-corner-tl {
+  top: -4px;
+  left: -4px;
+}
+
+.reticle-corner-tr {
+  top: -4px;
+  right: -4px;
+}
+
+.reticle-corner-bl {
+  bottom: -4px;
+  left: -4px;
+}
+
+.reticle-corner-br {
+  bottom: -4px;
+  right: -4px;
+}
+
+.reticle-tag {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.reticle-tag-tl {
+  top: -22px;
+  left: 0;
+  opacity: 0.86;
+}
+
+.reticle-tag-br {
+  bottom: -23px;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.reticle-tag-dot {
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+   Interactive Intro Preview Lab Switcher Pill
+   ========================================================================== */
+.intro-lab-bar {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-bg-deep) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+.intro-lab-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.intro-lab-sep {
+  width: 1px;
+  height: 18px;
+  background-color: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  margin-inline: 2px;
+}
+
+.intro-lab-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--color-accent) 82%, transparent);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.intro-lab-btn:hover,
+.intro-lab-btn:focus-visible {
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.intro-lab-btn.is-active {
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+  font-weight: 500;
+}
+
+.intro-lab-replay {
+  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+}
+
+.intro-lab-replay:hover {
+  background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+.intro-lab-close {
+  padding-inline: 9px;
+  opacity: 0.72;
+}
+
+.intro-lab-bar[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   Preserves 1:1 Figma metrics at >= 1400px while adapting cleanly to
+   Laptops (<= 1380px), Tablets (<= 1024px), and Mobile (<= 640px)
+   ========================================================================== */
+
+/* Laptop / Desktop < 1400px */
+@media (max-width: 1399px) {
+  :root {
+    --gutter: clamp(24px, 4.44vw, 64px);
+  }
+
+  .display-ticker .ticker-word {
+    font-size: clamp(84px, 18.83vw, 271.231px);
+  }
+
+  .display-ticker .ticker-dot {
+    font-size: clamp(52px, 11.77vw, 169.52px);
+  }
+
+  .marquee-track {
+    --marquee-duration: 24s;
+  }
+
+  .spotlight-marquee-track {
+    --marquee-duration: 14s;
+  }
+
+  .bio-copy {
+    font-size: clamp(28px, 4.9vw, 70.803px);
+  }
+
+  .spotlight-banner {
+    font-size: clamp(56px, 10.55vw, 152px);
+  }
+
+  .btn-pill {
+    font-size: clamp(22px, 2.78vw, 40px);
+    padding: clamp(16px, 1.6vw, 23px) clamp(28px, 3.8vw, 55px);
+  }
+
+  .resume-btn {
+    width: clamp(250px, 26.6vw, 383.221px);
+    min-height: clamp(64px, 6.73vw, 97px);
+  }
+
+  .see-all-btn {
+    height: clamp(72px, 7.78vw, 112px);
+  }
+
+  .intro-lead {
+    font-size: clamp(32px, 4.44vw, 64px);
+  }
+
+  .book-intro-cta {
+    width: 100%;
+    min-height: clamp(72px, 15vw, 216px);
+  }
+
+  .book-intro-layer {
+    min-height: clamp(72px, 15vw, 216px);
+  }
+
+  .book-intro-text {
+    font-size: clamp(42px, 12vw, 176px);
+  }
+
+  .book-intro-arrow-box {
+    width: clamp(48px, 12.2vw, 176.052px);
+    height: clamp(48px, 12.2vw, 176.052px);
+  }
+
+  .book-intro-arrow-scale {
+    transform: scale(0.76);
+  }
+
+  .footer-nav-grid {
+    grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr) minmax(260px, 1.8fr);
+    gap: 32px;
+  }
+
+  .footer-list a {
+    font-size: clamp(28px, 3.88vw, 56px);
+  }
+}
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .site-header {
+    padding-top: 40px;
+  }
+
+  .hero-section {
+    margin-top: 0;
+    min-height: calc(100svh - 74px);
+    padding-top: clamp(64px, 9vh, 120px);
+    padding-bottom: clamp(48px, 6vh, 96px);
+  }
+
+  .about-section {
+    margin-top: clamp(120px, 16vh, 180px);
+  }
+
+  /* Reflow bio lines naturally as prose on narrower screens */
+  .bio-line {
+    display: inline;
+  }
+
+  .spotlight-section {
+    margin-top: 180px;
+  }
+
+  .all-projects-row {
+    margin-top: 96px;
+  }
+
+  .intro-section {
+    margin-top: 180px;
+  }
+
+  .intro-top-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .intro-lead {
+    margin-bottom: 0;
+  }
+
+  /* Full width; height follows the width (up to 240px) so a narrow screen
+     still shows the reel's whole middle section. */
+  .intro-media-card {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 11 / 5;
+    max-height: 240px;
+  }
+
+  .book-intro-arrow-scale {
+    transform: scale(0.58);
+  }
+
+  .site-footer {
+    margin-top: 120px;
+  }
+
+  .footer-inner {
+    padding-top: 64px;
+    padding-bottom: 48px;
+    min-height: 0;
+  }
+
+  .footer-nav-grid {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 48px;
+  }
+
+  /* The round button shares the contact row; on phones it drops below it */
+  .footer-back-top {
+    grid-column: 2;
+    margin-top: 0;
+    width: 140px;
+    height: 140px;
+    font-size: 16px;
+  }
+
+  .footer-wordmark-strip-clip {
+    margin-top: 72px;
+  }
+
+  .footer-ticker-clip {
+    margin-top: 56px;
+  }
+
+  .footer-copyright {
+    padding-top: 64px;
+  }
+}
+
+/* Mobile (<= 640px) */
+@media (max-width: 640px) {
+  :root {
+    --gutter: 20px;
+  }
+
+  .site-header {
+    padding-top: 28px;
+  }
+
+  .brand-logo-wrap {
+    transform: scale(0.82);
+  }
+
+  .hero-section {
+    margin-top: 0;
+    min-height: calc(100svh - 62px);
+    padding-top: 56px;
+    padding-bottom: 48px;
+  }
+
+  .about-section {
+    margin-top: 96px;
+  }
+
+  .marquee-track {
+    --marquee-duration: 20s;
+  }
+
+  .spotlight-marquee-track {
+    --marquee-duration: 12s;
+  }
+
+  .bio-copy {
+    --bio-ink: var(--color-text);
+    font-size: clamp(19px, 5.5vw, 26px);
+    line-height: 1.42;
+  }
+
+  /* Who, first and largest; then the story */
+  .bio-line:first-child {
+    --bio-ink: var(--color-accent);
+    display: block;
+    margin-bottom: 22px;
+    font-size: clamp(32px, 9.4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .resume-cta-row {
+    margin-top: 36px;
+  }
+
+  /* Icons in the wide buttons sit at the weight of their labels */
+  .resume-btn,
+  .see-all-btn {
+    gap: 12px;
+  }
+
+  .resume-btn .btn-icon {
+    width: 28px;
+    height: 22px;
+  }
+
+  .see-all-btn .btn-icon {
+    width: 27px;
+    height: 20px;
+  }
+
+  .resume-btn {
+    width: 100%;
+    min-height: 64px;
+  }
+
+  .spotlight-section {
+    margin-top: 112px;
+  }
+
+  .all-projects-row {
+    margin-top: 64px;
+  }
+
+  .see-all-btn {
+    height: 68px;
+  }
+
+  .intro-section {
+    margin-top: 112px;
+  }
+
+  .book-intro-cta {
+    margin-top: 24px;
+    min-height: 64px;
+  }
+
+  .book-intro-layer {
+    min-height: 64px;
+    gap: 8px;
+  }
+
+  .book-intro-text {
+    font-size: clamp(34px, 10.6vw, 52px);
+  }
+
+  .book-intro-arrow-box {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* The drawn arrow ends on the column's edge, not its box */
+  .book-intro-arrow-scale {
+    transform: translateX(5.5px) scale(0.28);
+  }
+
+  .site-footer {
+    margin-top: 88px;
+  }
+
+  .footer-inner {
+    padding-top: 48px;
+    padding-bottom: 36px;
+  }
+
+  .footer-nav-grid {
+    column-gap: 20px;
+    row-gap: 32px;
+  }
+
+  .footer-list a {
+    font-size: clamp(25px, 7.4vw, 36px);
+  }
+
+  .footer-list a.footer-email-link {
+    font-size: clamp(19px, 5.6vw, 28px);
+  }
+
+  /* Contact on the left, a compact back-to-top on the right, one row */
+  .footer-col-contact {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .footer-back-top {
+    grid-row: 2;
+    align-self: end;
+    width: 52px;
+    height: 52px;
+    margin: 0;
+  }
+
+  .footer-back-top-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .intro-greeting {
+    --split-x: 24px;
+  }
+
+  .footer-wordmark-strip-clip {
+    margin-top: 52px;
+  }
+
+  .footer-ticker-clip {
+    margin-top: 40px;
+  }
+
+  .footer-copyright {
+    padding-top: 44px;
+  }
+
+  .intro-ghost-header {
+    top: 28px;
+  }
+
+  .intro-lab-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    justify-content: center;
+    border-radius: 20px;
+  }
+
+  .intro-lab-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .work-card {
+    position: relative;
+    top: auto;
+    margin-top: 88px;
+    transform: none !important;
+  }
+
+  .work-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 22px;
+  }
+
+  .work-media {
+    order: -1;
+    /* The offset shadow sticks out on the right; the matching margin keeps
+       the image visually centred in the card. */
+    margin-right: 5px;
+    box-shadow: 5px 5px 0 var(--ac);
+  }
+}
+
+/* Phones: tighter spacing and type so each card reads cleanly at 320-430px. */
+@media (max-width: 640px) {
+  .work {
+    margin-top: 88px;
+  }
+
+  .work-card {
+    margin-top: 72px;
+  }
+
+  .work-tab {
+    left: 19px;
+    gap: 8px;
+    padding: 7px 12px 6px 9px;
+    border-radius: 12px 12px 0 0;
+    font-size: 12px;
+  }
+
+  .work-sheet {
+    gap: 24px;
+    padding: 18px 18px 24px;
+    border-radius: 20px;
+  }
+
+  .work-media {
+    border-radius: 14px;
+  }
+
+  /* The side captions of the numbers clip are too small to read here, so it
+     closes in on the number and its picture */
+  .work-card[data-project="auxo-identity"] .work-media video {
+    scale: 2.35;
+    transform-origin: 50% 48%;
+  }
+
+  .work-copy {
+    gap: 14px;
+  }
+
+  .work-copy h3 {
+    font-size: clamp(30px, 9.4vw, 40px);
+    line-height: 0.98;
+  }
+
+  /* Title, what and when, the story, then the button to act on it */
+  .work-foot {
+    display: contents;
+  }
+
+  .work-copy h3 {
+    order: 1;
+  }
+
+  .work-pills {
+    order: 2;
+  }
+
+  .work-desc {
+    order: 3;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .work-cta {
+    order: 4;
+    margin-top: 10px;
+  }
+
+  .work-cta {
+    gap: 10px;
+    padding: 16px 26px;
+    font-size: 19px;
+    box-shadow: 4px 4px 0 var(--ac);
+  }
+
+  .work-cta-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .work-pills li,
+  .work-pills a {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ==========================================================================
+   All projects page (work.html)
+   A numbered index (number, discipline and year on a small line above each
+   title) merged with large titles that stay muted until hovered. Titles line
+   up with the left end of the divider lines. On hover one large tilted
+   preview floats above the list, follows the cursor along the row and swaps
+   its picture as you move between projects (work.js drives it). The list
+   ends; it does not loop.
+   ========================================================================== */
+.ix-page {
+  --ix-line: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  --ix-line-strong: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  --ix-soft: var(--color-text-soft);
+  /* Titles are full strength on touch screens; mouse users get the muted
+     resting state below so the hovered row stands out. */
+  --ix-dim: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ix-page {
+    --ix-dim: color-mix(in srgb, var(--color-accent) 30%, var(--color-bg-deep));
+  }
+}
+
+/* This page runs edge to edge (just the gutters), not capped at 1312px. */
+.ix-page .ix-hero,
+.ix-page .ix-list-wrap,
+.ix-page .ix-outro {
+  max-width: none;
+}
+
+.ix-hero {
+  padding-top: clamp(64px, 8vw, 128px);
+}
+
+/* "Back to home": an outlined pill (shared .btn-pill .btn-outline), sized
+   down for the corner. */
+.ix-back.btn-pill {
+  gap: 12px;
+  padding: 14px 36px 14px 30px;
+  font-size: 24px;
+}
+
+.ix-back svg {
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ix-back:hover svg,
+.ix-back:focus-visible svg {
+  transform: translateX(-4px);
+}
+
+.ix-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  align-items: end;
+  gap: 32px 56px;
+  margin-top: clamp(24px, 3vw, 40px);
+  container-type: inline-size;
+}
+
+/* "Projects" is about 3.75em wide, so the size is set by the room left of
+   the intro column (400px + 56px gap) and never runs into it. */
+.ix-heading {
+  margin-left: -0.06em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: min(320px, calc((100cqi - 456px) / 3.8));
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  color: var(--color-accent);
+}
+
+.ix-lede {
+  padding-bottom: 0.4em;
+  font-weight: 300;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.55;
+  color: var(--ix-soft);
+  text-wrap: pretty;
+}
+
+/* A hyphenated pair that must stay on one line */
+.nb {
+  white-space: nowrap;
+}
+
+/* The list measures its own width so the titles can scale to fill it. */
+.ix-list-wrap {
+  position: relative;
+  margin-top: clamp(72px, 8vw, 128px);
+  container-type: inline-size;
+}
+
+.ix-colhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  padding-bottom: 16px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ix-soft);
+}
+
+.ix-colhead-lead {
+  display: flex;
+}
+
+.ix-colhead-num,
+.ix-num {
+  flex: 0 0 clamp(48px, 5cqi, 72px);
+}
+
+.ix-colhead-end {
+  justify-self: end;
+  text-align: right;
+}
+
+.ix-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--ix-line);
+}
+
+.ix-item {
+  border-top: 1px solid var(--ix-line);
+  transition: border-color 0.35s ease;
+}
+
+.ix-item:has(.ix-row.is-active),
+.ix-item:has(.ix-row.is-active) + .ix-item {
+  border-top-color: var(--ix-line-strong);
+}
+
+.ix-list:has(.ix-item:last-child .ix-row.is-active) {
+  border-bottom-color: var(--ix-line-strong);
+}
+
+/* Row: small info line on top, the big title underneath across the width */
+.ix-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'lead tail'
+    'title title';
+  align-items: center;
+  /* Top space, the gap under the info line and the space under the title
+     read about equal; the title's own side bearing adds a little above
+     its capitals, so the gap is set a touch smaller than the padding. */
+  row-gap: clamp(12px, 1.3cqi, 22px);
+  width: 100%;
+  padding: clamp(26px, 2.8cqi, 44px) 0 clamp(24px, 2.6cqi, 42px);
+  overflow: hidden;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ix-lead {
+  grid-area: lead;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.ix-num {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ix-soft);
+  transition: color 0.3s ease;
+}
+
+.ix-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+  min-width: 0;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ix-soft);
+  transition: color 0.3s ease;
+}
+
+.ix-meta-year {
+  display: none;
+}
+
+/* Discipline sits in an outlined pill; the outline lights up with the row. */
+.ix-disc {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px 5px;
+  border: 1px solid var(--ix-line-strong);
+  border-radius: 999px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: border-color 0.3s ease;
+}
+
+.ix-row.is-active .ix-disc,
+.ix-row:focus-visible .ix-disc {
+  border-color: var(--color-accent);
+}
+
+/* The label always fits on one line now that phones give the info line the
+   full width, so its forced break is off everywhere. */
+.ix-disc-br {
+  display: none;
+}
+
+/* Sized from the list's width; the small negative margin cancels the
+   letters' built-in side spacing so each title starts exactly where the
+   divider lines start. */
+.ix-title {
+  grid-area: title;
+  position: relative;
+  z-index: 2;
+  justify-self: start;
+  margin-left: -0.038em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(44px, 6cqi, 140px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--ix-dim);
+  transition: color 0.35s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ix-tail {
+  grid-area: tail;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Year at rest; it rolls away to a "View project" pill on hover */
+.ix-end {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  align-items: center;
+  min-height: 30px;
+}
+
+.ix-year,
+.ix-go {
+  grid-area: 1 / 1;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+.ix-year {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ix-soft);
+}
+
+.ix-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 14px;
+  border-radius: 999px;
+  background-color: var(--chip-fill, var(--color-accent));
+  color: var(--color-bg-deep);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(70%);
+}
+
+.ix-go svg {
+  width: 13px;
+  height: 13px;
+  transform: rotate(90deg);
+}
+
+/* Small per-row thumbnail, only shown in the touch layout further down. */
+.ix-peek {
+  display: none;
+  aspect-ratio: 1.44;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--color-bg-muted);
+  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* The floating preview (built by work.js): one large tilted card above the
+   whole list. work.js moves, tilts and scales it with an inline transform. */
+.ix-float {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: clamp(260px, 25cqi, 440px);
+  aspect-ratio: 1.44;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--color-bg-muted);
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Pictures stack inside the card; the next project's picture wipes up over
+   the previous one. */
+.ix-float-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(100% 0 0 0);
+}
+
+.ix-float-img.is-prev {
+  z-index: 1;
+  clip-path: inset(0);
+}
+
+.ix-float-img.is-on {
+  z-index: 2;
+  clip-path: inset(0);
+  transition: clip-path 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ix-float-img.is-on.is-instant {
+  transition: none;
+}
+
+.ix-peek img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ix-row.is-active .ix-title,
+.ix-row:focus-visible .ix-title {
+  color: var(--color-accent);
+  transform: translateX(14px);
+}
+
+.ix-row.is-active .ix-num,
+.ix-row:focus-visible .ix-num {
+  color: var(--ix-num-active, var(--color-lime));
+}
+
+.ix-row.is-active .ix-meta,
+.ix-row:focus-visible .ix-meta {
+  color: var(--color-text);
+}
+
+.ix-row.is-active .ix-year,
+.ix-row:focus-visible .ix-year {
+  opacity: 0;
+  transform: translateY(-80%);
+}
+
+.ix-row.is-active .ix-go,
+.ix-row:focus-visible .ix-go {
+  opacity: 1;
+  transform: none;
+}
+
+.ix-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* Rows slide in as they reach the screen (only when scripts run) */
+.ix-js .ix-item {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+.ix-js .ix-item.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s ease var(--d, 0ms),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
+              border-color 0.35s ease;
+}
+
+/* End of the list */
+.ix-outro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  padding-top: clamp(72px, 8vw, 120px);
+  padding-bottom: clamp(120px, 12vw, 200px);
+}
+
+.ix-outro-text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(30px, 3.2vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+
+.ix-outro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* Same size as the "Back to home" pill at the top of the page */
+.ix-outro-btn {
+  padding: 14px 36px;
+  font-size: 24px;
+}
+
+@media (max-width: 1100px) {
+  .ix-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  /* Room for the "j" descender above the intro text once it stacks. */
+  .ix-heading {
+    padding-bottom: 0.14em;
+    font-size: min(clamp(96px, 17vw, 320px), calc(100cqi / 3.8));
+  }
+
+  .ix-lede {
+    max-width: 46ch;
+    padding-bottom: 0;
+  }
+
+  .ix-outro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Phones, and tablets without a mouse: no hover, so each row shows its
+   preview as a small tilted card on the right, with the year folded into
+   the info line. */
+@media (max-width: 767px), (hover: none) {
+  .ix-colhead {
+    display: none;
+  }
+
+  .ix-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num title peek'
+      'num meta peek';
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 8px;
+    padding: 22px 0;
+    overflow: visible;
+  }
+
+  .ix-lead,
+  .ix-tail {
+    display: contents;
+  }
+
+  .ix-num {
+    grid-area: num;
+    align-self: start;
+    padding-top: 0.6em;
+  }
+
+  .ix-title {
+    grid-area: title;
+    align-self: end;
+    justify-self: start;
+    font-size: clamp(30px, 6.4vw, 56px);
+    line-height: 1.02;
+    white-space: normal;
+    text-wrap: balance;
+    color: var(--color-accent);
+  }
+
+  .ix-meta {
+    grid-area: meta;
+    align-self: start;
+    gap: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .ix-disc {
+    padding: 5px 11px 4px;
+    /* Long labels wrap here rather than run under the preview card. */
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .ix-meta-year {
+    display: inline;
+  }
+
+  .ix-end {
+    display: none;
+  }
+
+  .ix-peek {
+    display: block;
+    grid-area: peek;
+    width: clamp(96px, 22vw, 170px);
+    margin: 0 4px 0 0;
+    transform: rotate(-4deg);
+  }
+
+  .ix-float {
+    display: none;
+  }
+
+  .ix-title {
+    margin-left: 0;
+  }
+
+  .ix-row.is-active .ix-title,
+  .ix-row:focus-visible .ix-title {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ix-hero {
+    padding-top: 48px;
+  }
+
+  .ix-back.btn-pill {
+    gap: 10px;
+    padding: 11px 26px 11px 22px;
+    font-size: 19px;
+  }
+
+  .ix-back svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ix-heading {
+    font-size: min(clamp(88px, 30vw, 160px), calc(100cqi / 3.8));
+  }
+
+  .ix-hero-grid {
+    margin-top: 34px;
+  }
+
+  .ix-list-wrap {
+    margin-top: 44px;
+  }
+
+  /* Every row alike: number, discipline and year on one line across the
+     column (the year at the far end), then the title beside its picture */
+  .ix-row {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num meta meta'
+      'title title peek';
+    column-gap: 0;
+    row-gap: 14px;
+    padding: 18px 0 22px;
+  }
+
+  .ix-num {
+    align-self: center;
+    padding-top: 0;
+    font-size: 13px;
+  }
+
+  .ix-meta {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-self: center;
+    width: 100%;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  .ix-disc {
+    white-space: nowrap;
+  }
+
+  .ix-title {
+    align-self: center;
+    margin-left: -0.03em;
+    font-size: clamp(27px, 8.7vw, 46px);
+  }
+
+  .ix-peek {
+    width: clamp(92px, 28vw, 170px);
+    margin: 0 0 0 14px;
+    border-radius: 10px;
+    transform: none;
+  }
+
+  .ix-outro {
+    padding-bottom: 28px;
+  }
+
+  .ix-outro-actions {
+    width: 100%;
+  }
+
+  .ix-outro-btn {
+    flex: 1 1 auto;
+    padding: 11px 26px;
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ix-js .ix-item {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Booking page (book.html)
+   Same header, back pill and footer as the projects page, with the Calendly
+   scheduler in a rounded card. Calendly draws its own light page, so the card
+   is white in every colour theme.
+   ========================================================================== */
+.bk-page .bk-cal-wrap {
+  max-width: none;
+}
+
+.bk-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  align-items: end;
+  gap: 32px 56px;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
+.bk-heading {
+  margin-left: -0.04em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(64px, 9.4vw, 176px);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  color: var(--color-accent);
+  text-wrap: balance;
+}
+
+.bk-intro {
+  display: grid;
+  gap: 20px;
+  padding-bottom: 0.4em;
+}
+
+.bk-intro .ix-lede {
+  padding-bottom: 0;
+}
+
+.bk-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk-facts li {
+  padding: 8px 14px;
+  border: 1px solid var(--ix-line-strong);
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ix-soft);
+}
+
+.bk-cal-wrap {
+  margin-top: clamp(48px, 6vw, 96px);
+  padding-bottom: clamp(96px, 10vw, 160px);
+}
+
+/* The minimum heights sit just under Calendly's real ones (about 660px on
+   desktop, 900px on phones) so an early, too-small height report can't
+   collapse the card. */
+.bk-cal {
+  position: relative;
+  min-height: 620px;
+  border-radius: 24px;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.5);
+}
+
+/* Calendly sets the height itself once it loads (data-resize) */
+.bk-cal-widget {
+  position: relative;
+  z-index: 1;
+  min-width: 320px;
+  height: 700px;
+}
+
+/* Calendly shows its own loading dots inside the calendar */
+.bk-cal .calendly-spinner {
+  display: none;
+}
+
+.bk-cal-noscript {
+  position: relative;
+  z-index: 2;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.bk-cal-noscript a {
+  color: #1a1a1a;
+  text-decoration: underline;
+}
+
+.bk-alt {
+  margin-top: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ix-soft);
+}
+
+.bk-alt a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 1100px) {
+  .bk-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .bk-intro {
+    max-width: 46ch;
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .bk-heading {
+    font-size: clamp(52px, 16vw, 96px);
+  }
+
+  .bk-cal-wrap {
+    margin-top: 36px;
+    padding-bottom: 28px;
+  }
+
+  .bk-hero-grid {
+    margin-top: 38px;
+  }
+
+  .bk-facts {
+    gap: 8px;
+  }
+
+  .bk-facts li {
+    padding: 8px 12px;
+    font-size: 12.5px;
+    letter-spacing: 0.05em;
+  }
+
+  /* A link moves to the next line whole rather than breaking in two */
+  .bk-alt a {
+    white-space: nowrap;
+  }
+
+  .bk-cal {
+    min-height: 820px;
+    border-radius: 18px;
+  }
+}
+
+/* Calendly needs at least 320px. Under 360px the gutters would cut into
+   that, so the calendar runs edge to edge. */
+@media (max-width: 359px) {
+  .bk-cal {
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: 0;
+  }
+}
+
+/* ==========================================================================
+   Project pages: Lovethyherb (lovethyherb.html), BlockNads (blocknads.html)
+   and Fastlane (fastlane.html)
+   Laid out like a Behance case study: a compact title bar with the owner,
+   one 1200px column of full-width images with a thin gap, a short intro
+   under the first image, and the full write-up, credits and tags at the
+   end. A floating action rail sits beside the column on wide screens.
+   Brand panels use the print colours, so they look the same in every
+   theme; the text follows the site's theme.
+   ========================================================================== */
+.pj-page {
+  --lth-green: #1f6a51;
+  --lth-mint: #9ad097;
+  --lth-cream: #fde0a3;
+  --lth-paper: #f4efe3;
+  --lth-sand: #e9e4d8;
+  --pj-gap: 10px;
+}
+
+/* Title bar: avatar, title and owner, and a call to action */
+.pj-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 22px;
+  width: min(1200px, 100%);
+  margin: clamp(40px, 5vw, 72px) auto 0;
+}
+
+.pj-avatar,
+.pj-rail-avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.pj-avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 19px;
+}
+
+.pj-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(28px, 3.2vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+  text-wrap: balance;
+}
+
+.pj-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ix-soft);
+}
+
+.pj-owner a {
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.pj-owner a:hover,
+.pj-owner a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pj-owner-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.6;
+}
+
+.pj-hire.btn-pill {
+  padding: 14px 30px;
+  font-size: 19px;
+}
+
+.pj-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pj-gap);
+  width: min(1200px, calc(100% - var(--gutter) * 2));
+  margin: clamp(28px, 3vw, 44px) auto 0;
+}
+
+.pj-panel {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.pj-panel > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Panels drawn on the page from the logo files and print exports */
+.pj-art {
+  font-family: var(--font-sans);
+}
+
+.pj-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.pj-cap {
+  font-size: clamp(10px, 1.15cqi, 14px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Wordmark on brand green */
+.pj-wordmark {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background-color: var(--lth-green);
+  color: var(--lth-mint);
+}
+
+.pj-logo-hor {
+  width: 44cqi;
+  height: 29.83cqi;
+}
+
+/* Arch mark and lid seal on cream; the seal turns slowly */
+.pj-seal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8cqi;
+  aspect-ratio: 3 / 2;
+  background-color: var(--lth-cream);
+  color: var(--lth-green);
+}
+
+.pj-seal-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3.5cqi;
+}
+
+.pj-mark-arch {
+  width: 22cqi;
+  height: 30cqi;
+}
+
+.pj-seal-item img {
+  display: block;
+  width: 30cqi;
+  height: auto;
+  filter: drop-shadow(0 1.6cqi 2.4cqi rgba(23, 63, 48, 0.22));
+}
+
+.pj-seal-lid {
+  animation: pj-spin 60s linear infinite;
+}
+
+@keyframes pj-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The four tube wraps as flat print artwork */
+.pj-wraps {
+  padding: 6cqi 5cqi;
+  background-color: var(--lth-sand);
+  color: #33413a;
+}
+
+.pj-wraps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4.5cqi 3cqi;
+}
+
+.pj-wrap {
+  margin: 0;
+}
+
+.pj-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0.8cqi 2.4cqi rgba(0, 0, 0, 0.14);
+}
+
+.pj-wrap .pj-cap {
+  margin-top: 1.8cqi;
+}
+
+/* Colourways: lid seal plus the two colours of each */
+.pj-ways {
+  padding: 7cqi 6cqi;
+  background-color: var(--lth-paper);
+  color: #22302a;
+}
+
+.pj-ways-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5cqi 4cqi;
+}
+
+.pj-way-lid {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1cqi 1.6cqi rgba(23, 33, 28, 0.18));
+}
+
+.pj-way-name {
+  margin-top: 3cqi;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(15px, 2cqi, 24px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.pj-chips {
+  display: grid;
+  gap: 0.9cqi;
+  margin: 1.6cqi 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(10px, 1.15cqi, 14px);
+  letter-spacing: 0.08em;
+  color: #4b5751;
+}
+
+.pj-chips li {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+
+.pj-chip {
+  width: 1.4em;
+  height: 1.4em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+/* Video panel: a looping clip in place of a still */
+.pj-video {
+  background-color: #000;
+}
+
+.pj-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Text between the panels follows the site theme */
+.pj-text {
+  padding-block: clamp(56px, 8vw, 128px);
+}
+
+.pj-text p {
+  font-weight: 300;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.6;
+  color: var(--ix-soft);
+  text-wrap: pretty;
+}
+
+.pj-text-lead {
+  max-width: 880px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.pj-text-lead p + p {
+  max-width: 60ch;
+  margin: 28px auto 0;
+}
+
+/* Body paragraphs after the first sit closer: one block, read top down */
+.pj-text-lead p + p + p {
+  margin-top: 16px;
+}
+
+.pj-text .pj-statement {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(26px, 2.9vw, 42px);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--color-accent);
+  text-wrap: balance;
+}
+
+/* Project info at the end */
+.pj-writeup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 32px 56px;
+  width: min(1200px, calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+}
+
+.pj-writeup-side {
+  align-self: start;
+}
+
+.pj-writeup-side .pj-owner {
+  margin-top: 16px;
+}
+
+.pj-writeup-label {
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(30px, 3.2vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+
+.pj-writeup-body {
+  display: grid;
+  gap: 22px;
+}
+
+.pj-credits {
+  margin: 20px 0 0;
+  border-top: 1px solid var(--ix-line-strong);
+}
+
+.pj-credits > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ix-line);
+}
+
+.pj-credits dt {
+  padding-top: 0.25em;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ix-soft);
+}
+
+.pj-credits dd {
+  margin: 0;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+/* Links out read as links before anyone hovers: a soft underline that firms
+   up on hover and focus */
+.pj-credits dd a,
+.pj-owner a[target="_blank"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.pj-credits dd a:hover,
+.pj-credits dd a:focus-visible,
+.pj-owner a[target="_blank"]:hover,
+.pj-owner a[target="_blank"]:focus-visible {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+.pj-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pj-tags li {
+  padding: 7px 15px 6px;
+  border: 1px solid var(--ix-line-strong);
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ix-soft);
+}
+
+.pj-page .ix-outro {
+  max-width: none;
+}
+
+/* Floating actions beside the gallery (wide screens only) */
+.pj-rail {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  right: max(16px, calc((100vw - 1200px) / 2 - 76px));
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  transform: translate3d(0, -50%, 0);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.ix-js .pj-rail:not(.is-shown) {
+  opacity: 0;
+  transform: translate3d(14px, -50%, 0);
+  pointer-events: none;
+}
+
+@media (min-width: 1400px) {
+  .pj-rail {
+    display: flex;
+  }
+}
+
+.pj-rail-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1px solid var(--ix-line-strong);
+  border-radius: 50%;
+  background-color: var(--color-bg-deep);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.pj-rail-btn:hover {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+/* Keyboard focus is a ring in the theme's own colour, not the browser's */
+.pj-rail-btn:focus-visible,
+.pj-drawer-close:focus-visible,
+.project-modal-close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.pj-rail-avatar {
+  border-color: var(--color-accent);
+  font-size: 15px;
+}
+
+.pj-rail-btn::after {
+  content: attr(data-label);
+  content: attr(data-label) / '';
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  padding: 8px 14px 7px;
+  border-radius: 999px;
+  background-color: var(--chip-fill, var(--color-accent));
+  color: var(--color-bg-deep);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(6px, -50%, 0);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  pointer-events: none;
+}
+
+.pj-rail-btn:hover::after,
+.pj-rail-btn:focus-visible::after {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+}
+
+/* "All projects" side panel: the rail's list button slides it in from the
+   right over a dimmed page (project.js opens and closes it). */
+html.pj-expand-lock {
+  overflow: hidden;
+}
+
+/* The pointer fades with the controls while an expanded video plays */
+html.pj-expand-idle body :is(.cursor-pointer, .cursor-follow, .cursor-trail) {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+html.pj-drawer-lock {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.pj-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+
+.pj-drawer[hidden] {
+  display: none;
+}
+
+.pj-drawer-scrim {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-bg-deep) 72%, transparent);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.pj-drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100vw);
+  border-left: 1px solid var(--ix-line-strong);
+  background-color: var(--color-bg-deep);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pj-drawer-panel:focus {
+  outline: none;
+}
+
+.pj-drawer.is-open .pj-drawer-scrim {
+  opacity: 1;
+}
+
+.pj-drawer.is-open .pj-drawer-panel {
+  transform: none;
+}
+
+.pj-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 32px 20px;
+}
+
+.pj-drawer-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+
+.pj-drawer-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid var(--ix-line-strong);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.pj-drawer-close:hover,
+.pj-drawer-close:focus-visible {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+.pj-drawer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ix-line-strong) transparent;
+  list-style: none;
+}
+
+/* Rows slide in one after another as the panel opens. */
+.pj-drawer-item {
+  border-top: 1px solid var(--ix-line);
+  opacity: 0;
+  transform: translate3d(28px, 0, 0);
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pj-drawer-item:last-child {
+  border-bottom: 1px solid var(--ix-line);
+}
+
+.pj-drawer.is-open .pj-drawer-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.12s + var(--i, 0) * 0.035s);
+}
+
+.pj-drawer-row {
+  display: grid;
+  grid-template-columns: 26px 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.pj-drawer-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.pj-drawer-num {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ix-soft);
+}
+
+.pj-drawer-thumb {
+  display: block;
+  width: 76px;
+  aspect-ratio: 576 / 400;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--ix-line);
+}
+
+.pj-drawer-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pj-drawer-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Long names wrap rather than get cut off. */
+.pj-drawer-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.pj-drawer-meta {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ix-soft);
+}
+
+.pj-drawer-arrow {
+  flex: none;
+  color: var(--ix-soft);
+  transition:
+    color 0.25s ease,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pj-drawer-here {
+  padding: 6px 10px 5px;
+  border-radius: 999px;
+  background-color: var(--chip-fill, var(--color-accent));
+  color: var(--color-bg-deep);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pj-drawer-row:hover .pj-drawer-arrow,
+.pj-drawer-row:focus-visible .pj-drawer-arrow {
+  color: var(--color-text);
+  transform: translate3d(4px, 0, 0);
+}
+
+.pj-drawer-row:hover .pj-drawer-thumb img {
+  transform: scale(1.08);
+}
+
+/* With a mouse, the other rows fade back while one is hovered. */
+@media (hover: hover) and (pointer: fine) {
+  .pj-drawer-list:hover .pj-drawer-row:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
+.pj-drawer-foot {
+  padding: 20px 32px 28px;
+}
+
+.pj-drawer-all {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px 15px;
+  border: 1px solid var(--ix-line-strong);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.pj-drawer-all .pj-drawer-arrow {
+  color: inherit;
+}
+
+.pj-drawer-all:hover,
+.pj-drawer-all:focus-visible {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-bg-deep);
+}
+
+.pj-drawer-all:hover .pj-drawer-arrow,
+.pj-drawer-all:focus-visible .pj-drawer-arrow {
+  transform: translate3d(4px, 0, 0);
+}
+
+@media (max-width: 520px) {
+  .pj-drawer-head {
+    padding: 24px 20px 20px;
+  }
+
+  .pj-drawer-title {
+    font-size: 32px;
+  }
+
+  .pj-drawer-list {
+    padding: 0 20px;
+  }
+
+  .pj-drawer-row {
+    grid-template-columns: 22px 60px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .pj-drawer-thumb {
+    width: 60px;
+  }
+
+  .pj-drawer-name {
+    font-size: 19px;
+  }
+
+  .pj-drawer-foot {
+    padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+/* Small tablets: the button beside the title leaves the details less room */
+@media (min-width: 641px) and (max-width: 767px) {
+  .pj-head .pj-owner:has(a[target="_blank"]) {
+    gap: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+/* Too narrow for all four parts at a readable size: the link drops below,
+   without a dot left hanging */
+@media (max-width: 359px) {
+  .pj-owner a[target="_blank"] {
+    flex-basis: 100%;
+    width: fit-content;
+  }
+
+  .pj-owner-dot:has(+ a[target="_blank"]) {
+    display: none;
+  }
+}
+
+/* Owner, discipline and year stay on one line, so no dot is left hanging */
+@media (max-width: 359px) {
+  .pj-page .pj-owner {
+    gap: 6px 5px;
+    font-size: 12.5px;
+  }
+
+  .pj-owner-dot {
+    width: 3px;
+    height: 3px;
+  }
+
+  .ix-meta {
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+
+  .bk-facts {
+    gap: 6px;
+  }
+
+  .bk-facts li {
+    padding: 7px 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .work-pills {
+    gap: 6px;
+  }
+
+  .work-pills li,
+  .work-pills a {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .pj-drawer-here {
+    grid-column: 3;
+    justify-self: start;
+    margin-top: -4px;
+  }
+}
+
+/* Panels fade up as they come into view (project.js adds .is-in) */
+.ix-js .pj-reveal {
+  opacity: 0;
+  transform: translate3d(0, 48px, 0);
+  transition:
+    opacity 0.9s ease,
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ix-js .pj-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  .pj-writeup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: panels run edge to edge, text keeps the gutters */
+@media (max-width: 640px) {
+  .pj-page {
+    --pj-gap: 6px;
+  }
+
+  .pj-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px 14px;
+    margin-top: 36px;
+  }
+
+  /* The badge hangs from the top of the title's capitals, however many lines
+     the title and the details run to */
+  .pj-avatar {
+    align-self: start;
+    width: 48px;
+    height: 48px;
+    margin-top: 0.3em;
+    font-size: 16px;
+  }
+
+  .pj-title {
+    font-size: clamp(24px, 7.4vw, 32px);
+  }
+
+  .pj-owner {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  /* With a live-site link the details run to four parts: type and gaps ease
+     down with the screen so they still share one line */
+  .pj-head .pj-owner:has(a[target="_blank"]) {
+    gap: 6px clamp(5px, 1.6vw, 8px);
+    font-size: clamp(12.5px, 3.45vw, 14px);
+    white-space: nowrap;
+  }
+
+  .pj-hire.btn-pill {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 11px 24px;
+    font-size: 17px;
+  }
+
+  .pj-gallery {
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  .pj-writeup {
+    width: 100%;
+  }
+
+  .pj-text {
+    padding: 56px var(--gutter);
+  }
+
+  /* On phones the introduction reads from the left, under a real heading */
+  .pj-text-lead {
+    text-align: left;
+  }
+
+  .pj-text .pj-statement {
+    font-size: clamp(28px, 8vw, 42px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .pj-text-lead p + p {
+    max-width: none;
+    margin-top: 24px;
+  }
+
+  .pj-text-lead p + p + p {
+    margin-top: 14px;
+  }
+
+  .pj-text p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .pj-cap {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .ix-outro-text {
+    text-wrap: balance;
+  }
+
+  .pj-tags li {
+    font-size: 13px;
+  }
+
+  .pj-wraps {
+    padding: 40px var(--gutter) 44px;
+  }
+
+  .pj-wraps-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .pj-wrap .pj-cap {
+    margin-top: 12px;
+  }
+
+  .pj-ways {
+    padding: 44px var(--gutter) 48px;
+  }
+
+  .pj-ways-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 20px;
+  }
+
+  .pj-way-name {
+    margin-top: 18px;
+    font-size: 19px;
+  }
+
+  .pj-chips {
+    gap: 7px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+
+  .pj-credits > div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-seal-lid {
+    animation: none;
+  }
+
+  .pj-rail,
+  .pj-rail-btn::after,
+  .pj-drawer-scrim,
+  .pj-drawer-panel,
+  .pj-drawer-item,
+  .pj-drawer-thumb img,
+  .pj-drawer-arrow {
+    transition: none;
+  }
+
+  .pj-drawer-item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ix-js .pj-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Screens beyond the canonical 1440px desktop: the project page dock, upright
+   screens, sideways phones and touch. Widths are handled by the breakpoints
+   above; these rules depend on shape, height or how people point.
+   ========================================================================== */
+
+/* Under 1400px there is no room beside the gallery, so the action rail
+   becomes a frosted glass bar at the bottom of the screen. project.js tucks it
+   away while the visitor scrolls down and brings it back as they scroll up.
+
+   The page shows through, so the glass first evens out what is behind it:
+   darker on the dark themes, lighter on cream. That keeps the icons and the
+   label readable over white, black and coloured sections alike. */
+@media (max-width: 1399px) {
+  .pj-rail {
+    --dock-size: 48px;
+    --dock-gap: 8px;
+    --dock-tint: 56%;
+    --dock-ink: color-mix(in srgb, var(--color-accent) 60%, #ffffff);
+    --dock-lift: rgba(255, 255, 255, 0.1);
+    --dock-edge: rgba(255, 255, 255, 0.3);
+    --dock-glass: blur(22px) saturate(190%) brightness(0.36);
+    top: auto;
+    right: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 50%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--dock-gap);
+    padding: 8px;
+    border: 1px solid var(--dock-edge);
+    border-radius: 999px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 60%),
+      color-mix(in srgb, var(--color-bg-deep) var(--dock-tint), transparent);
+    -webkit-backdrop-filter: var(--dock-glass);
+    backdrop-filter: var(--dock-glass);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 2px 6px rgba(0, 0, 0, 0.14),
+      0 20px 44px -16px rgba(0, 0, 0, 0.5);
+    transform: translate3d(-50%, 0, 0);
+    transition:
+      opacity 0.3s ease,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html[data-palette='green'] .pj-rail {
+    --dock-ink: color-mix(in srgb, var(--color-accent) 38%, #ffffff);
+  }
+
+  html[data-palette='cream'] .pj-rail {
+    --dock-tint: 62%;
+    --dock-ink: #7a3822;
+    --dock-lift: rgba(255, 255, 255, 0.42);
+    --dock-edge: rgba(255, 255, 255, 0.7);
+    --dock-glass: blur(22px) saturate(170%) contrast(0.5) brightness(1.42);
+  }
+
+  /* Tucked away it can still be reached with Tab, which brings it back */
+  .ix-js .pj-rail:not(.is-shown),
+  .ix-js .pj-rail.is-tucked:not(:has(:focus-visible)) {
+    opacity: 0;
+    transform: translate3d(-50%, 28px, 0);
+    pointer-events: none;
+  }
+
+  .pj-rail-avatar {
+    display: none;
+  }
+
+  .pj-rail-btn,
+  .pj-rail-btn:hover {
+    width: var(--dock-size);
+    height: var(--dock-size);
+    border: 0;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--dock-ink);
+  }
+
+  .pj-rail-btn:focus-visible {
+    outline-color: var(--dock-ink);
+    outline-offset: -2px;
+  }
+
+  .pj-rail-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* No floating labels here: "All projects" is written in its button */
+  .pj-rail-btn::after {
+    display: none;
+  }
+
+  .pj-rail-btn[data-drawer-open] {
+    grid-auto-flow: column;
+    gap: 11px;
+    width: auto;
+    padding: 0 24px 0 20px;
+    background-color: var(--dock-lift);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dock-edge) 55%, transparent);
+  }
+
+  .pj-rail-btn[data-drawer-open]::after,
+  .pj-rail-btn[data-drawer-open]:hover::after,
+  .pj-rail-btn[data-drawer-open]:focus-visible::after {
+    display: block;
+    position: static;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 16px;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 1399px) and (hover: hover) {
+  .pj-rail-btn:hover,
+  .pj-rail-btn[data-drawer-open]:hover {
+    background-color: color-mix(in srgb, var(--dock-ink) 22%, transparent);
+  }
+}
+
+/* Phones and tablets: 54px buttons with clear gaps, so a thumb lands on one */
+@media (max-width: 1024px) {
+  .pj-rail {
+    --dock-size: 54px;
+    --dock-gap: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .pj-rail {
+    --dock-size: 50px;
+    --dock-gap: 8px;
+  }
+
+  .pj-rail-btn[data-drawer-open] {
+    padding: 0 18px 0 15px;
+  }
+}
+
+/* Without blur, or when a visitor asks for less transparency, go solid */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pj-rail,
+  html[data-palette='cream'] .pj-rail {
+    --dock-tint: 95%;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .pj-rail,
+  html[data-palette='cream'] .pj-rail {
+    --dock-tint: 96%;
+    --dock-glass: none;
+  }
+}
+
+@media (max-width: 1399px) and (prefers-reduced-motion: reduce) {
+  .pj-rail {
+    transition: none;
+  }
+}
+
+/* Upright screens: phones, tablets held upright. The card fills the width,
+   which would hide the ticker behind it, so the ticker runs underneath. The
+   hero also stops short of the full height to let the bio's first line show. */
+@media (orientation: portrait) {
+  .hero-section {
+    min-height: 79svh;
+  }
+
+  .about-section {
+    margin-top: clamp(52px, 8svh, 96px);
+  }
+
+  .hero-stage {
+    flex-direction: column;
+    gap: clamp(20px, 3.6vw, 40px);
+  }
+
+  .hero-portrait-card {
+    width: min(1024px, calc(100vw - var(--gutter) * 2));
+  }
+
+  .hero-ticker-clip {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    transform: translate3d(0, var(--py, 0px), 0);
+  }
+}
+
+/* On phones the hero gives way sooner: even space above the card and under the
+   ticker, and the introduction already readable on the first screen */
+@media (orientation: portrait) and (max-width: 640px) {
+  .hero-section {
+    min-height: 72svh;
+    padding-bottom: 24px;
+  }
+
+  .about-section {
+    margin-top: 48px;
+  }
+}
+
+/* Tablets, 641 to 1024px: headings large enough to lead, text set across the
+   width in two columns instead of one short one, and every row on the same
+   two edges */
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Home */
+  .bio-copy {
+    font-size: 3.75vw;
+    line-height: 1.42;
+  }
+
+  .bio-line:first-child {
+    display: block;
+    margin-bottom: 0.6em;
+    font-size: 7.2vw;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Project pages: title, introduction and write-up */
+  .pj-title {
+    font-size: 4.9vw;
+  }
+
+  .pj-writeup-label,
+  .ix-outro-text {
+    font-size: 5vw;
+    text-wrap: balance;
+  }
+
+  .pj-text-lead {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 40px;
+    max-width: none;
+    text-align: left;
+  }
+
+  .pj-text .pj-statement {
+    grid-column: 1 / -1;
+    font-size: 5vw;
+    line-height: 1.1;
+  }
+
+  .pj-text-lead p + p,
+  .pj-text-lead p + p + p {
+    max-width: none;
+    margin: 0;
+  }
+
+  .pj-cap {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .pj-way-name {
+    font-size: 18px;
+  }
+
+  .pj-chips {
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+
+  /* Projects list and booking */
+  .ix-hero-grid,
+  .bk-hero-grid {
+    margin-top: 44px;
+  }
+
+  .ix-lede {
+    max-width: 50ch;
+    font-size: 20px;
+  }
+
+  .bk-heading {
+    font-size: 12.4vw;
+  }
+
+  .bk-intro {
+    max-width: none;
+  }
+
+  .bk-facts li {
+    font-size: 14px;
+  }
+
+  .ix-outro,
+  .bk-cal-wrap {
+    padding-bottom: 40px;
+  }
+}
+
+/* From 901px the write-up's name sits in a narrow column of its own */
+@media (min-width: 901px) and (max-width: 1024px) {
+  .pj-writeup-label {
+    font-size: 4vw;
+  }
+
+  .pj-writeup-side .pj-owner {
+    gap: 6px 7px;
+    font-size: 14px;
+  }
+}
+
+/* Desktop: on the project pages the back button and the closing section keep
+   to the gallery's column, however wide the screen, and every page ends the
+   same distance above the footer */
+@media (min-width: 1025px) {
+  .pj-page .ix-hero,
+  .pj-page .ix-outro {
+    max-width: calc(1200px + var(--gutter) * 2);
+  }
+
+  .ix-outro,
+  .bk-cal-wrap {
+    padding-bottom: 40px;
+  }
+
+  .pj-cap,
+  .pj-chips {
+    font-size: max(12px, 1.15cqi);
+  }
+
+  /* The introduction leads with its statement, then two columns */
+  .pj-text-lead {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 64px;
+    max-width: none;
+    text-align: left;
+  }
+
+  .pj-text .pj-statement {
+    grid-column: 1 / -1;
+    max-width: 19em;
+    font-size: clamp(44px, 4vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .pj-text-lead p + p,
+  .pj-text-lead p + p + p {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* The closing question on the left, its buttons on the right, on every
+   project page */
+@media (min-width: 1101px) {
+  .pj-page .ix-outro {
+    flex-wrap: nowrap;
+  }
+
+  .pj-page .ix-outro-text {
+    max-width: 15em;
+    text-wrap: balance;
+  }
+
+  .pj-page .ix-outro-actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}
+
+/* Home cards on upright tablets: the picture across the top, then the name on
+   the left and the story with its button on the right */
+@media (min-width: 641px) and (max-width: 900px) and (min-height: 501px) {
+  .work-sheet {
+    gap: 32px;
+    padding: 24px 24px 30px;
+  }
+
+  .work-copy {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    gap: 0 32px;
+  }
+
+  .work-foot {
+    display: contents;
+  }
+
+  .work-copy h3 {
+    grid-area: 1 / 1;
+    font-size: 5.8vw;
+  }
+
+  .work-pills {
+    grid-area: 2 / 1;
+    align-content: start;
+    margin-top: 18px;
+  }
+
+  .work-desc {
+    grid-area: 1 / 2 / 3 / 3;
+    max-width: none;
+    font-size: 17px;
+    text-wrap: pretty;
+  }
+
+  .work-cta {
+    grid-area: 3 / 2;
+    justify-self: start;
+    margin-top: 36px;
+  }
+}
+
+/* Upright tablets: the hero keeps even space above the card and under the
+   ticker */
+@media (orientation: portrait) and (min-width: 641px) and (max-width: 1024px) {
+  .hero-section {
+    min-height: 76svh;
+    padding-bottom: 40px;
+  }
+
+  .about-section {
+    margin-top: 72px;
+  }
+}
+
+/* The projects list on touch tablets takes the phone's row: details across
+   the top with the year at the far end, title and picture beneath */
+@media (min-width: 641px) and (max-width: 767px), (min-width: 641px) and (hover: none) {
+  .ix-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'num meta meta'
+      'title title peek';
+    column-gap: 0;
+    row-gap: 18px;
+    padding: 22px 0 28px;
+  }
+
+  .ix-num {
+    align-self: center;
+    padding-top: 0;
+  }
+
+  .ix-meta {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-self: center;
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .ix-disc {
+    white-space: nowrap;
+  }
+
+  .ix-title {
+    align-self: center;
+    margin-left: -0.03em;
+    font-size: clamp(36px, 5.9vw, 72px);
+  }
+
+  .ix-peek {
+    width: clamp(140px, 20vw, 220px);
+    margin: 0 0 0 24px;
+    transform: none;
+  }
+}
+
+/* Phones held sideways: about 390px of height, so everything above the
+   content gets shorter and stacked parts sit side by side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .site-header {
+    padding-top: 18px;
+  }
+
+  .hero-section {
+    --hero-chrome: 96px;
+    min-height: calc(100svh - 52px);
+    padding-top: 16px;
+    padding-bottom: 24px;
+  }
+
+  .about-section {
+    margin-top: 88px;
+  }
+
+  .spotlight-section,
+  .intro-section {
+    margin-top: 112px;
+  }
+
+  .work-sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 20px;
+  }
+
+  .work-media {
+    order: 0;
+  }
+
+  .work-card[data-project="auxo-identity"] .work-media video {
+    scale: 2.35;
+    transform-origin: 50% 48%;
+  }
+
+  .work-copy {
+    gap: 12px;
+  }
+
+  .work-copy h3 {
+    font-size: clamp(28px, 4.4vw, 40px);
+    line-height: 0.98;
+  }
+
+  .work-foot {
+    gap: 18px;
+    margin-top: 15px;
+  }
+
+  .work-cta {
+    padding: 14px 24px;
+    font-size: 18px;
+  }
+
+  .ix-hero {
+    padding-top: 28px;
+  }
+
+  .ix-hero-grid,
+  .bk-hero-grid {
+    margin-top: 18px;
+  }
+
+  .ix-list-wrap,
+  .bk-cal-wrap {
+    margin-top: 40px;
+  }
+
+  .site-footer {
+    margin-top: 88px;
+  }
+
+  .footer-inner {
+    padding-top: 40px;
+  }
+
+  .project-modal-backdrop {
+    padding: 10px;
+  }
+
+  .project-modal-dialog {
+    max-height: calc(100dvh - 20px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 22px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .project-modal-top,
+  .project-modal-desc,
+  .project-modal-link {
+    grid-column: 2;
+  }
+
+  .project-modal-top {
+    margin-bottom: 14px;
+  }
+
+  .project-modal-eyebrow {
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  .project-modal-title {
+    font-size: 28px;
+  }
+
+  .project-modal-close {
+    padding: 8px 16px;
+    font-size: 16px;
+  }
+
+  .project-modal-media {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    aspect-ratio: 4 / 3;
+    max-height: calc(100dvh - 58px);
+    margin-bottom: 0;
+    border-radius: 14px;
+  }
+
+  .project-modal-desc {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .project-modal-link {
+    justify-self: start;
+    margin-top: 16px;
+  }
+
+  .booking-modal {
+    padding: 0;
+  }
+
+  .booking-dialog {
+    gap: 8px;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding: 8px 12px 10px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .booking-top {
+    align-items: center;
+  }
+
+  .booking-eyebrow {
+    display: none;
+  }
+
+  .booking-title {
+    font-size: 20px;
+  }
+
+  .booking-close {
+    padding: 6px 16px;
+    font-size: 15px;
+  }
+
+  .booking-frame {
+    border-radius: 12px;
+  }
+
+  .pj-drawer-head {
+    padding: 14px 20px 12px;
+  }
+
+  .pj-drawer-title {
+    font-size: 28px;
+  }
+
+  .pj-drawer-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pj-drawer-list {
+    padding: 0 20px;
+  }
+
+  .pj-drawer-foot {
+    padding: 10px 20px 14px;
+  }
+
+  .pj-drawer-all {
+    padding: 13px 20px 12px;
+  }
+
+  .pj-rail {
+    bottom: 10px;
+  }
+}
+
+/* Fingers: small links keep their look, but the area that answers a tap
+   grows to at least 44px. Hover styles would stay switched on after a tap,
+   so touch screens skip the big ones and get a pressed state instead. */
+@media (hover: none), (pointer: coarse) {
+  .brand-logo-link,
+  .pj-owner a,
+  .pj-credits dd a,
+  .bk-alt a,
+  .work-pills a,
+  .booking-status a {
+    position: relative;
+  }
+
+  .pj-credits dd a,
+  .bk-alt a {
+    display: inline-block;
+  }
+
+  .brand-logo-link::after,
+  .pj-owner a::after,
+  .pj-credits dd a::after,
+  .bk-alt a::after,
+  .work-pills a::after,
+  .booking-status a::after {
+    content: '';
+    position: absolute;
+    inset: 50% -8px auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  .footer-list {
+    gap: 0;
+  }
+
+  .footer-list a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .ix-back.btn-pill,
+  .ix-outro-btn,
+  .pj-hire.btn-pill,
+  .project-modal-close,
+  .project-modal-link {
+    min-height: 44px;
+  }
+
+  .btn-pill,
+  .work-cta,
+  .book-intro-cta,
+  .footer-back-top,
+  .pj-rail-btn,
+  .project-modal-close {
+    transition-property: background-color, color, border-color, opacity;
+  }
+
+  .btn-pill:active,
+  .work-cta:active,
+  .book-intro-cta:active,
+  .footer-back-top:active,
+  .pj-rail-btn:active,
+  .project-modal-close:active,
+  .ix-row:active,
+  .work-media:active {
+    opacity: 0.7;
+  }
+}
+
+@media (hover: none) {
+  .book-intro-cta:hover .book-intro-wipe {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .btn-outline:hover {
+    background-color: transparent;
+    color: var(--color-text);
+  }
+
+  .btn-solid:hover {
+    background-color: var(--color-accent);
+    color: var(--color-bg-deep);
+  }
+
+  .btn-pill:hover .icon-default {
+    display: block;
+  }
+
+  .btn-pill:hover .icon-hover {
+    display: none;
+  }
+
+  .work-cta:hover {
+    background-color: var(--color-bg-deep);
+    color: var(--color-text);
+  }
+
+  .footer-back-top:hover {
+    background-color: transparent;
+    color: var(--color-bg-deep);
+  }
+
+  .work-media:hover :is(img, video) {
+    transform: none;
+  }
+}
+
+/* A long discipline ("Brand & Packaging Design") on phones: the details ease
+   down to share one line. On the narrowest screens the year takes the next
+   line, without a dot in front of it. */
+@media (max-width: 411px) {
+  .pj-page .pj-owner.is-long {
+    gap: 6px 5px;
+    font-size: 14px;
+  }
+
+  .pj-page .pj-head .pj-owner.is-long {
+    font-size: 12.3px;
+  }
+
+  .pj-owner.is-long .pj-owner-dot {
+    width: 3px;
+    height: 3px;
+  }
+}
+
+@media (max-width: 359px) {
+  .pj-page .pj-owner.is-long {
+    font-size: 12.5px;
+  }
+
+  .pj-head .pj-owner.is-long .pj-owner-dot:nth-last-child(2) {
+    display: none;
+  }
+}
+
+/* Smallest phones: project names keep to two lines beside their picture */
+@media (max-width: 343px) {
+  .ix-title {
+    font-size: 7.8vw;
+  }
+}
